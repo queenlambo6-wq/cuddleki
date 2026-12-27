@@ -1,8 +1,5 @@
 {
-  "name": "Remix Gatitoselite — Gatitos de Raza Premium",
-  "description": "Criadero familiar especializado en gatitos de raza en España: Maine Coon, Bengalí, Siberiano, Ragdoll, British Shorthair, Persa, Sphynx, Azul Ruso y Siamés.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "name": "Crush & Cuddles Cats Adoption — Pedigree Kittens & Cats ($400)",
+  "description": "Ethical, home-raised pedigree kitten & cat adoption sanctuary. 68 certified healthy kittens across 14 breeds (Ragdoll, Maine Coon, Bengal, British Shorthair, Siberian, Persian, Sphynx, Russian Blue, Siamese, Abyssinian, Devon Rex, Khao Manee, Savannah & Munchkin) — all $400 with 1-Year Health Guarantee, vaccines & microchip.",
+  "requestFramePermissions": []
 }

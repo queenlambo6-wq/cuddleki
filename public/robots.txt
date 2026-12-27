@@ -1,0 +1,12 @@
+# Crush & Cuddles Cats Adoption — Robots Policy
+User-agent: *
+Allow: /
+Disallow: /api/
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /img/
+
+Sitemap: https://cuddleki.vercel.app/sitemap.xml

@@ -134,11 +134,63 @@ function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) {
   );
 }
 
+function getCatSlug(cat: Cat): string {
+  const clean = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return `${clean(cat.name)}-${clean(cat.id)}`;
+}
+
+const TAB_TO_PATH: Record<NavTab, string> = {
+  available: '/',
+  breeds: '/breeds',
+  process: '/adoption-process',
+  guarantee: '/health-guarantee',
+  matchmaker: '/matchmaker',
+  reviews: '/reviews',
+  calculator: '/',
+  faq: '/faq',
+  contact: '/contact',
+};
+
+function parseRouteFromLocation(): { tab: NavTab; breed: string; cat: Cat | null; query: string } {
+  if (typeof window === 'undefined') {
+    return { tab: 'available', breed: 'all', cat: null, query: '' };
+  }
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get('q') || '';
+
+  if (pathname === '/' || pathname === '') {
+    return { tab: 'available', breed: 'all', cat: null, query };
+  }
+  if (pathname === '/breeds') {
+    return { tab: 'breeds', breed: 'all', cat: null, query };
+  }
+  if (pathname.startsWith('/breeds/')) {
+    const slug = decodeURIComponent(pathname.slice('/breeds/'.length));
+    const exists = BREEDS_GUIDE.some(b => b.id === slug) || CATS_DATA.some(c => c.breedSlug === slug);
+    return { tab: 'available', breed: exists ? slug : 'all', cat: null, query };
+  }
+  if (pathname.startsWith('/kitten/')) {
+    const slug = decodeURIComponent(pathname.slice('/kitten/'.length));
+    const found = CATS_DATA.find(c => getCatSlug(c) === slug) || null;
+    return { tab: 'available', breed: 'all', cat: found, query };
+  }
+  if (pathname === '/adoption-process') return { tab: 'process', breed: 'all', cat: null, query };
+  if (pathname === '/health-guarantee') return { tab: 'guarantee', breed: 'all', cat: null, query };
+  if (pathname === '/matchmaker') return { tab: 'matchmaker', breed: 'all', cat: null, query };
+  if (pathname === '/reviews') return { tab: 'reviews', breed: 'all', cat: null, query };
+  if (pathname === '/faq') return { tab: 'faq', breed: 'all', cat: null, query };
+  if (pathname === '/contact') return { tab: 'contact', breed: 'all', cat: null, query };
+
+  return { tab: 'available', breed: 'all', cat: null, query };
+}
+
 export default function App() {
-  const [currentTab, setCurrentTab] = useState<NavTab>('available');
+  const initialRoute = useMemo(() => parseRouteFromLocation(), []);
+  const [currentTab, setCurrentTab] = useState<NavTab>(initialRoute.tab);
   const [theme, setTheme] = useState<ThemeMode>('rose-plum');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedBreed, setSelectedBreed] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState(initialRoute.query);
+  const [selectedBreed, setSelectedBreed] = useState<string>(initialRoute.breed);
   const [selectedGender, setSelectedGender] = useState<string>('all');
   const [selectedTrait, setSelectedTrait] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'recommended' | 'fee-asc' | 'youngest' | 'name'>('recommended');
@@ -153,7 +205,7 @@ export default function App() {
   });
 
   // Modals & Drawers
-  const [activeCatModal, setActiveCatModal] = useState<Cat | null>(null);
+  const [activeCatModal, setActiveCatModal] = useState<Cat | null>(initialRoute.cat);
   const [applicationModalOpen, setApplicationModalOpen] = useState(false);
   const [applicationCat, setApplicationCat] = useState<Cat | null>(null);
   const [appSubmitted, setAppSubmitted] = useState(false);
@@ -266,6 +318,125 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme === 'rose-plum' ? '' : theme);
   }, [theme]);
+
+  // Browser Back/Forward support for SEO clean URLs
+  useEffect(() => {
+    const onPopState = () => {
+      const next = parseRouteFromLocation();
+      setCurrentTab(next.tab);
+      setSelectedBreed(next.breed);
+      setActiveCatModal(next.cat);
+      if (next.query) setSearchQuery(next.query);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Sync clean URLs, document title, meta description, canonical, Open Graph, and dynamic JSON-LD
+  useEffect(() => {
+    const origin = window.location.origin;
+    let targetPath = TAB_TO_PATH[currentTab] || '/';
+    let title = `Crush & Cuddles Cats Adoption | Adopt Pedigree Kittens ($400) — Ragdoll, Sphynx, Munchkin & More`;
+    let description = `Adopt healthy, home-raised pedigree kittens for $400 at Crush & Cuddles Cats Adoption. ${CATS_DATA.length} available kittens across 14 breeds with vaccines, microchip, 1-Year Health Guarantee & nationwide delivery.`;
+    let ogImage = `${origin}/img/gatitos/norman.jpg`;
+
+    if (activeCatModal) {
+      targetPath = `/kitten/${getCatSlug(activeCatModal)}`;
+      title = `Adopt ${activeCatModal.name} — ${activeCatModal.breed} Kitten ($${activeCatModal.adoptionFee}) | Crush & Cuddles`;
+      description = `Meet ${activeCatModal.name}, an available ${activeCatModal.age} ${activeCatModal.gender} ${activeCatModal.breed} kitten (${activeCatModal.color}) for $${activeCatModal.adoptionFee}. Vaccinated, microchipped, and backed by our 1-Year Genetic Health Guarantee.`;
+      ogImage = `${origin}${activeCatModal.image}`;
+    } else if (currentTab === 'available' && selectedBreed !== 'all') {
+      const breedInfo = BREEDS_GUIDE.find(b => b.id === selectedBreed);
+      const breedName = breedInfo?.name || selectedBreed;
+      const breedCount = CATS_DATA.filter(c => c.breedSlug === selectedBreed).length;
+      targetPath = `/breeds/${selectedBreed}`;
+      title = `${breedName} Kittens for Adoption ($400) — ${breedCount} Available | Crush & Cuddles`;
+      description = `Browse ${breedCount} healthy, home-raised ${breedName} kittens for $400 at Crush & Cuddles. Full vaccinations, ISO microchip, 1-Year Genetic Health Guarantee & nationwide Flight Nanny delivery.`;
+      if (breedInfo?.bannerImage) ogImage = `${origin}${breedInfo.bannerImage}`;
+    } else if (currentTab === 'breeds') {
+      title = `14 Pedigree Cat Breeds Guide | Crush & Cuddles Cats Adoption`;
+      description = `Compare Ragdoll, Maine Coon, Bengal, British Shorthair, Siberian, Persian, Sphynx, Russian Blue, Siamese, Abyssinian, Devon Rex, Khao Manee, Savannah & Munchkin kittens — all $400.`;
+    } else if (currentTab === 'process') {
+      title = `4-Step Kitten Adoption Process & Nationwide Delivery | Crush & Cuddles`;
+      description = `Simple, transparent 4-step kitten adoption with live video meet, veterinary health passport, sanctuary pickup, or in-cabin Flight Nanny delivery across 48 states & Canada.`;
+    } else if (currentTab === 'guarantee') {
+      title = `1-Year Genetic Health Guarantee & Vaccinations | Crush & Cuddles`;
+      description = `Every $400 kitten includes a written 1-Year Congenital & Genetic Health Guarantee (HCM, PKD, SMA, PRA), FVRCP vaccines, FeLV/FIV negative tests, ISO microchip & 30-day pet insurance.`;
+    } else if (currentTab === 'matchmaker') {
+      title = `Cat Breed Matchmaker Quiz — Find Your Perfect Kitten | Crush & Cuddles`;
+      description = `Take our 60-second feline matchmaker quiz to discover the ideal kitten breed for your home, lifestyle, and allergy needs.`;
+    } else if (currentTab === 'reviews') {
+      title = `Happy Tails & Verified Adopter Reviews (4.9★) | Crush & Cuddles`;
+      description = `Read verified 5-star reviews from 350+ families who adopted healthy Ragdoll, Bengal, Siberian, Sphynx, British Shorthair & Maine Coon kittens from Crush & Cuddles.`;
+    } else if (currentTab === 'faq') {
+      title = `Kitten Adoption FAQ, Delivery & Care Guide | Crush & Cuddles`;
+      description = `Answers to frequently asked questions about our $400 adoption package, 1-Year Health Guarantee, nationwide Flight Nanny delivery, and hypoallergenic cat breeds.`;
+    } else if (currentTab === 'contact') {
+      title = `Contact & Reserve a Kitten Directly | Crush & Cuddles Cats Adoption`;
+      description = `Send a direct message or kitten reservation right on our website to ${CONTACT_EMAIL}, or chat with us on WhatsApp at ${WHATSAPP_DISPLAY}.`;
+    }
+
+    const currentFullPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (currentFullPath !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+
+    document.title = title;
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute('content', content);
+    };
+    const canonicalUrl = `${origin}${targetPath === '/' ? '/' : targetPath}`;
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) canonicalEl.setAttribute('href', canonicalUrl);
+
+    setMeta('meta[name="description"]', description);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', description);
+    setMeta('meta[property="og:url"]', canonicalUrl);
+    setMeta('meta[property="og:image"]', ogImage);
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', description);
+    setMeta('meta[name="twitter:image"]', ogImage);
+
+    // Dynamic Product/Offer JSON-LD for individual kitten profile
+    const scriptId = 'dynamic-cat-jsonld';
+    let jsonLdScript = document.getElementById(scriptId) as HTMLScriptElement | null;
+    if (activeCatModal) {
+      if (!jsonLdScript) {
+        jsonLdScript = document.createElement('script');
+        jsonLdScript.id = scriptId;
+        jsonLdScript.type = 'application/ld+json';
+        document.head.appendChild(jsonLdScript);
+      }
+      jsonLdScript.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: `${activeCatModal.name} — ${activeCatModal.breed} Kitten`,
+        description: activeCatModal.bio,
+        sku: activeCatModal.id,
+        category: `${activeCatModal.breed} Kitten Adoption`,
+        image: `${origin}${activeCatModal.image}`,
+        brand: {
+          '@type': 'Brand',
+          name: 'Crush & Cuddles Cats Adoption',
+        },
+        offers: {
+          '@type': 'Offer',
+          url: canonicalUrl,
+          priceCurrency: 'USD',
+          price: String(activeCatModal.adoptionFee),
+          availability: 'https://schema.org/InStock',
+          seller: {
+            '@type': 'Organization',
+            name: 'Crush & Cuddles Cats Adoption',
+          },
+        },
+      });
+    } else if (jsonLdScript) {
+      jsonLdScript.remove();
+    }
+  }, [currentTab, selectedBreed, activeCatModal]);
 
   // Persist favorites
   useEffect(() => {
@@ -869,7 +1040,11 @@ export default function App() {
                     <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 bg-stone-900 group">
                       <img 
                         src="/img/gatitos/norman.jpg" 
-                        alt="Norman the Ragdoll" 
+                        alt="Norman the Ragdoll kitten available for $400 adoption at Crush & Cuddles" 
+                        width={600}
+                        height={600}
+                        fetchPriority="high"
+                        decoding="async"
                         className="w-full aspect-square object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6 text-white">
@@ -1117,8 +1292,11 @@ export default function App() {
                         <div className="relative aspect-square overflow-hidden bg-stone-100 cursor-pointer" onClick={() => setActiveCatModal(cat)}>
                           <img 
                             src={cat.image} 
-                            alt={`${cat.name} the ${cat.breed}`}
+                            alt={`${cat.name} — ${cat.age} ${cat.gender} ${cat.breed} kitten (${cat.color}) available for $${cat.adoptionFee} adoption at Crush & Cuddles`}
+                            width={400}
+                            height={400}
                             loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-106"
                           />
 
@@ -2162,8 +2340,36 @@ export default function App() {
 
         </div>
 
+        {/* Crawlable SEO Breed Directory */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 mt-8 border-t border-white/10">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-rose-300 mb-3">
+            Adoptable Kitten Breeds ($400 Adoption Fee • Nationwide Delivery)
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-rose-100/75">
+            {BREEDS_GUIDE.map(b => (
+              <a
+                key={b.id}
+                href={`/breeds/${b.id}`}
+                onClick={e => {
+                  e.preventDefault();
+                  setSelectedBreed(b.id);
+                  setFavoritesOnly(false);
+                  setCurrentTab('available');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="hover:text-white underline-offset-4 hover:underline"
+              >
+                {b.name} Kittens
+              </a>
+            ))}
+            <a href="/sitemap.xml" className="text-amber-300/90 hover:text-amber-200 underline-offset-4 hover:underline">
+              XML Sitemap
+            </a>
+          </div>
+        </div>
+
         {/* Sub-footer */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 mt-10 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 mt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
           <div>
             © {new Date().getFullYear()} Crush & Cuddles Cats Adoption. All rights reserved.
           </div>

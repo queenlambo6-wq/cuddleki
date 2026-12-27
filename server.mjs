@@ -2,6 +2,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { buildSitemapXml, buildRobotsTxt } from './scripts/generate-seo.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -201,9 +202,39 @@ app.get('/api/submissions', (_req, res) => {
   });
 });
 
-app.use(express.static(DIST_DIR));
+app.get('/sitemap.xml', (req, res) => {
+  const host = req.get('x-forwarded-host') || req.get('host');
+  const proto = req.get('x-forwarded-proto') || req.protocol || 'https';
+  const siteUrl = process.env.SITE_URL || (host ? `${proto}://${host}` : 'https://cuddleki.vercel.app');
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(buildSitemapXml(siteUrl));
+});
 
-app.get('*', (_req, res) => {
+app.get('/robots.txt', (req, res) => {
+  const host = req.get('x-forwarded-host') || req.get('host');
+  const proto = req.get('x-forwarded-proto') || req.protocol || 'https';
+  const siteUrl = process.env.SITE_URL || (host ? `${proto}://${host}` : 'https://cuddleki.vercel.app');
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send(buildRobotsTxt(siteUrl));
+});
+
+app.use(
+  express.static(DIST_DIR, {
+    maxAge: '7d',
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  })
+);
+
+app.get('*', (req, res) => {
+  if (path.extname(req.path)) {
+    return res.status(404).end();
+  }
   res.sendFile(path.join(DIST_DIR, 'index.html'));
 });
 

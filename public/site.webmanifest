@@ -1,0 +1,16 @@
+{
+  "name": "Crush & Cuddles Cats Adoption",
+  "short_name": "Crush & Cuddles",
+  "description": "Loving, ethical pedigree kitten & cat adoption sanctuary. All 68 certified healthy kittens are $400 with 1-year genetic health guarantee, vaccines, and microchip.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#381A2D",
+  "icons": [
+    {
+      "src": "/img/gatitos/norman.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
