@@ -51,7 +51,7 @@ interface ChatMessage {
 function getLiveChatAutoReply(text: string): string {
   const q = text.toLowerCase();
   if (q.includes('price') || q.includes('fee') || q.includes('cost') || q.includes('how much')) {
-    return `Our kittens range from $500 to $800 depending on breed, and every adoption includes core FVRCP vaccines, microchipping, FeLV/FIV negative testing, a starter kit, and our 1-Year Genetic Health Guarantee. Which kitten caught your eye?`;
+    return `All kittens on our website are $400, and every adoption includes core FVRCP vaccines, microchipping, FeLV/FIV negative testing, a starter kit, and our 1-Year Genetic Health Guarantee. Which kitten caught your eye?`;
   }
   if (q.includes('deliver') || q.includes('ship') || q.includes('flight') || q.includes('pickup')) {
     return `We offer in-person sanctuary pickup, white-glove in-cabin Flight Nanny delivery nationwide, and climate-controlled ground courier delivery right to your doorstep! Let us know your city & state and we'll give you exact timing.`;
@@ -877,7 +877,7 @@ export default function App() {
                           <span className="px-3 py-1 rounded-full bg-rose-600 text-xs font-bold tracking-wide">
                             Ragdoll • 11 Weeks
                           </span>
-                          <span className="text-amber-300 font-bold font-serif text-xl">$550 Adoption Fee</span>
+                          <span className="text-amber-300 font-bold font-serif text-xl">$400 Adoption Fee</span>
                         </div>
                         <h3 className="font-serif text-2xl font-bold">Norman the Snuggle Bear</h3>
                         <p className="text-xs text-stone-200 line-clamp-2 mt-1">
