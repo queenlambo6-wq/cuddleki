@@ -205,7 +205,7 @@ app.get('/api/submissions', (_req, res) => {
 app.get('/sitemap.xml', (req, res) => {
   const host = req.get('x-forwarded-host') || req.get('host');
   const proto = req.get('x-forwarded-proto') || req.protocol || 'https';
-  const siteUrl = process.env.SITE_URL || (host ? `${proto}://${host}` : 'https://cuddleki.vercel.app');
+  const siteUrl = process.env.SITE_URL || (host ? `${proto}://${host}` : 'https://www.crushandcuddlescatsadoption.com');
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.send(buildSitemapXml(siteUrl));
@@ -214,7 +214,7 @@ app.get('/sitemap.xml', (req, res) => {
 app.get('/robots.txt', (req, res) => {
   const host = req.get('x-forwarded-host') || req.get('host');
   const proto = req.get('x-forwarded-proto') || req.protocol || 'https';
-  const siteUrl = process.env.SITE_URL || (host ? `${proto}://${host}` : 'https://cuddleki.vercel.app');
+  const siteUrl = process.env.SITE_URL || (host ? `${proto}://${host}` : 'https://www.crushandcuddlescatsadoption.com');
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.send(buildRobotsTxt(siteUrl));

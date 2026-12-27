@@ -7,7 +7,7 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 
-const DEFAULT_SITE_URL = (process.env.SITE_URL || 'https://cuddleki.vercel.app').replace(/\/+$/, '');
+const DEFAULT_SITE_URL = (process.env.SITE_URL || 'https://www.crushandcuddlescatsadoption.com').replace(/\/+$/, '');
 const TODAY = new Date().toISOString().split('T')[0];
 
 function escapeXml(str = '') {

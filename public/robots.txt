@@ -9,4 +9,4 @@ Allow: /
 User-agent: Googlebot-Image
 Allow: /img/
 
-Sitemap: https://cuddleki.vercel.app/sitemap.xml
+Sitemap: https://www.crushandcuddlescatsadoption.com/sitemap.xml
