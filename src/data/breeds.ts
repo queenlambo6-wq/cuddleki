@@ -46,7 +46,7 @@ export const BREEDS_GUIDE: BreedGuide[] = [
     highlights: ["Dramatic lynx-tipped ears & bushy tail", "Melodic trills & chirps", "Water-friendly & playful nature", "Devoted family loyalty"]
   },
   {
-    id: "bengal",
+    id: "bengali",
     name: "Bengal",
     tagline: "A Living Miniature Leopard in Your Living Room",
     origin: "United States (Asian Leopard Cat hybrid ancestry)",
@@ -76,7 +76,7 @@ export const BREEDS_GUIDE: BreedGuide[] = [
     highlights: ["Plush, dense 'crisp' coat texture", "Chubby cheeks & sweet smile", "Extremely peaceful demeanor", "Rarely meows; very polite"]
   },
   {
-    id: "siberian",
+    id: "siberiano",
     name: "Siberian Forest Cat",
     tagline: "Ancient Hypoallergenic Russian Treasure",
     origin: "Siberia, Russia",
@@ -91,7 +91,7 @@ export const BREEDS_GUIDE: BreedGuide[] = [
     highlights: ["Naturally hypoallergenic for many allergy sufferers", "Triple-dense water-repellent coat", "Remarkable acrobatic jumpers", "Warm, dog-like greeting behavior"]
   },
   {
-    id: "persian",
+    id: "persa",
     name: "Persian",
     tagline: "The Epitome of Feline Elegance & Sweetness",
     origin: "Persia (modern-day Iran)",
@@ -149,5 +149,80 @@ export const BREEDS_GUIDE: BreedGuide[] = [
     idealFor: ["People who love conversational, social pets", "Adopters who spend substantial time at home", "Families who want an energetic playmate", "Multi-pet households with active cats or dogs"],
     bannerImage: "/img/gatitos/leo.jpg",
     highlights: ["Legendary conversationalist vocal skills", "Stunning contrast color points", "Sapphire blue almond eyes", "Dog-like attachment to their human"]
+  },
+  {
+    id: "abyssinian",
+    name: "Abyssinian",
+    tagline: "The Ancient Sun-Kissed Explorer",
+    origin: "Ethiopia & Southeast Asia",
+    temperament: "Lively, affectionate, intelligent, endlessly curious",
+    size: "Medium (7 – 12 lbs)",
+    coatCare: "Very Low: Weekly gentle rub keeps short ticked coat gleaming",
+    hypoallergenicRating: "Moderate (very fine, minimal-shedding coat)",
+    lifeExpectancy: "13 – 16 years",
+    description: "One of the oldest known cat breeds, Abyssinians dazzle with their luminous ticked coats, graceful athletic frames, and expressive almond eyes. They are playful, deeply people-oriented companions who love exploring high perches and staying right beside their humans.",
+    idealFor: ["Active households", "Interactive play lovers", "Multi-pet families", "Adopters who want a curious, loyal sidekick"],
+    bannerImage: "/img/gatitos/abyssinian-alicia.jpg",
+    highlights: ["Radiant warm ticked coat", "Graceful miniature cougar silhouette", "Super intelligent & trainable", "Deeply bonded to family"]
+  },
+  {
+    id: "devon-rex",
+    name: "Devon Rex",
+    tagline: "The Velvety Pixie-Eared Snuggler",
+    origin: "Devonshire, England",
+    temperament: "Mischievous, velcro-loving, playful, puppy-like",
+    size: "Small to Medium (6 – 10 lbs)",
+    coatCare: "Low: Soft wavy curls need only occasional gentle wiping",
+    hypoallergenicRating: "Very Good (minimal shedding, ultra-short curled coat)",
+    lifeExpectancy: "12 – 16 years",
+    description: "With their oversized pixie ears, elfin cheekbones, and soft rippling curls, Devon Rex cats are famous for their joyful, clownish charm and intense love for cuddling under blankets or perching on your shoulder.",
+    idealFor: ["Allergy-conscious homes", "Cuddle enthusiasts", "Families with kids & dogs", "Apartment dwellers wanting lively company"],
+    bannerImage: "/img/gatitos/devon-rex-gucci.jpg",
+    highlights: ["Suede-soft wavy curls", "Very low shedding", "Loves playing fetch & burrowing under blankets", "Warm, social velcro personality"]
+  },
+  {
+    id: "khao-manee",
+    name: "Khao Manee",
+    tagline: "The Rare Thai Royal 'Diamond Eye'",
+    origin: "Thailand",
+    temperament: "Social, affectionate, playful, warmly communicative",
+    size: "Medium (7 – 11 lbs)",
+    coatCare: "Very Low: Sleek pure-white short coat stays naturally neat",
+    hypoallergenicRating: "Moderate (single short coat with light shedding)",
+    lifeExpectancy: "12 – 15 years",
+    description: "Treasured by Thai royalty for centuries as a symbol of good fortune, the Khao Manee captivates with its pure snow-white plush coat and shimmering jewel-like eyes (blue, gold, or stunning odd-eyed). They are outgoing, devoted, and love welcoming guests.",
+    idealFor: ["Collectors of rare, historic breeds", "Social households", "Families wanting a loving, chatty friend", "Homes with plenty of human interaction"],
+    bannerImage: "/img/gatitos/khao-manee-bob.png",
+    highlights: ["Rare royal Thai heritage", "Pure snow-white satin coat", "Dazzling diamond-like eyes", "Outgoing, devoted companion"]
+  },
+  {
+    id: "savannah",
+    name: "Savannah",
+    tagline: "Wild Exotic Beauty with a Dog-Like Heart",
+    origin: "United States",
+    temperament: "Bold, loyal, athletic, remarkably intelligent",
+    size: "Medium to Large (10 – 20 lbs)",
+    coatCare: "Minimal: Short spotted coat requires virtually no brushing",
+    hypoallergenicRating: "Good (short pelt-like coat with light shedding)",
+    lifeExpectancy: "14 – 20 years",
+    description: "Savannahs combine exotic spotted beauty and tall, graceful athleticism with astonishing dog-like devotion. They love learning fetch, walking on a harness, splashing in water fountains, and greeting their favorite people at the front door.",
+    idealFor: ["Engaged, active pet parents", "Homes with tall cat trees & enrichment", "Dog lovers who adore exotic cats", "Adopters seeking a fiercely loyal buddy"],
+    bannerImage: "/img/gatitos/savannah-emma.jpg",
+    highlights: ["Dramatic leopard-spotted coat", "Leash-walk & fetch trainable", "Loves water & interactive puzzles", "Fiercely devoted to their family"]
+  },
+  {
+    id: "munchkin",
+    name: "Munchkin",
+    tagline: "The Forever-Kitten with an Irresistible Heart",
+    origin: "Louisiana, USA",
+    temperament: "Sweet, outgoing, playful, endlessly cuddly",
+    size: "Small to Medium (6 – 9 lbs)",
+    coatCare: "Low to Moderate: Weekly gentle brushing keeps coat plush",
+    hypoallergenicRating: "Standard",
+    lifeExpectancy: "12 – 15 years",
+    description: "Beloved for their naturally short legs and charming meerkat-style sit, Munchkins are energetic, affectionate, and wonderfully social companions. Despite their petite stature, they zoom joyfully after toys and melt straight into your lap for long cuddles.",
+    idealFor: ["Families with children", "Apartment living", "First-time cat parents", "Adopters looking for an ultra-sweet lap cat"],
+    bannerImage: "/img/gatitos/munchkin-doug.jpg",
+    highlights: ["Adorable naturally short legs", "Sweet, gentle family disposition", "Loves sitting upright like a meerkat", "Playful & endlessly affectionate"]
   }
 ];

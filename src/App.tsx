@@ -33,6 +33,107 @@ import { REVIEWS_DATA, FAQS_DATA, Review } from './data/reviews';
 type NavTab = 'available' | 'breeds' | 'process' | 'guarantee' | 'matchmaker' | 'reviews' | 'calculator' | 'faq' | 'contact';
 type ThemeMode = 'rose-plum' | 'honey-amber' | 'midnight-lavender';
 
+interface SentSubmission {
+  refCode: string;
+  type: 'reservation' | 'message';
+  summary: string;
+  sentAt: string;
+}
+
+interface ChatMessage {
+  id: string;
+  sender: 'visitor' | 'agent';
+  text: string;
+  time: string;
+  refCode?: string;
+}
+
+function getLiveChatAutoReply(text: string): string {
+  const q = text.toLowerCase();
+  if (q.includes('price') || q.includes('fee') || q.includes('cost') || q.includes('how much')) {
+    return `Our kittens range from $500 to $800 depending on breed, and every adoption includes core FVRCP vaccines, microchipping, FeLV/FIV negative testing, a starter kit, and our 1-Year Genetic Health Guarantee. Which kitten caught your eye?`;
+  }
+  if (q.includes('deliver') || q.includes('ship') || q.includes('flight') || q.includes('pickup')) {
+    return `We offer in-person sanctuary pickup, white-glove in-cabin Flight Nanny delivery nationwide, and climate-controlled ground courier delivery right to your doorstep! Let us know your city & state and we'll give you exact timing.`;
+  }
+  if (q.includes('reserve') || q.includes('hold') || q.includes('adopt') || q.includes('apply')) {
+    return `You can reserve any available kitten right on the website by clicking "Reserve" on their card—or tell us the kitten's name and your email right here so our coordinator can lock in your hold!`;
+  }
+  if (q.includes('health') || q.includes('vaccine') || q.includes('guarantee')) {
+    return `Every kitten comes with a written 1-Year Congenital & Genetic Health Guarantee, full core vaccinations, deworming, negative FeLV/FIV tests, ISO microchip, and 30 days of complimentary pet insurance.`;
+  }
+  if (q.includes('munchkin') || q.includes('sphynx') || q.includes('devon') || q.includes('savannah') || q.includes('abyssinian') || q.includes('khao') || q.includes('ragdoll') || q.includes('maine')) {
+    return `We currently have ${CATS_DATA.length} healthy, home-socialized kittens available across 14 breeds! Your message has been sent straight to our adoption desk (${CONTACT_EMAIL})—leave your email above if you haven't yet so we can send photos or schedule a live video meet!`;
+  }
+  return `Thanks for messaging Crush & Cuddles! Your message has been delivered directly to our adoption team at ${CONTACT_EMAIL}. Add your name & email above so we can reply right away, or tap the WhatsApp icon for instant chat.`;
+}
+
+const CONTACT_EMAIL = 'crushandcuddlecatsadopt@gmail.com';
+const WHATSAPP_DISPLAY = '+1 (742) 372-2077';
+const WHATSAPP_NUMBER = '17423722077';
+const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+
+function buildWhatsAppUrl(text: string) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
+async function sendDirectSubmission(
+  endpoint: '/api/reservations' | '/api/messages',
+  apiPayload: Record<string, unknown>,
+  emailPayload: Record<string, string>
+): Promise<{ refCode: string; emailForwarded: boolean; savedLocally: boolean }> {
+  let savedLocally = false;
+  let emailForwarded = false;
+  let refCode = String(apiPayload.refCode || '');
+
+  try {
+    const apiRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(apiPayload),
+    });
+    if (apiRes.ok) {
+      const data = await apiRes.json();
+      if (data?.ok) {
+        savedLocally = Boolean(data.savedLocally);
+        emailForwarded = Boolean(data.emailForwarded);
+        if (data.refCode) refCode = String(data.refCode);
+      }
+    }
+  } catch {
+    // Static hosting without local Express API — fall back to direct browser delivery below
+  }
+
+  if (!emailForwarded) {
+    try {
+      const formRes = await fetch(FORMSUBMIT_AJAX_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(emailPayload),
+      });
+      if (formRes.ok) {
+        emailForwarded = true;
+      }
+    } catch {
+      // Network unreachable
+    }
+  }
+
+  if (!savedLocally && !emailForwarded) {
+    throw new Error('Could not reach the delivery service. Please check your internet connection or tap WhatsApp to reach us right away.');
+  }
+
+  return { refCode, emailForwarded, savedLocally };
+}
+
+function WhatsAppIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12.031 2C6.512 2 2.022 6.489 2.022 12.008c0 1.763.461 3.485 1.337 5.004L2 22l5.125-1.344a9.97 9.97 0 0 0 4.906 1.279h.004c5.518 0 10.008-4.489 10.008-10.008C22.043 6.489 17.55 2 12.031 2zm5.815 14.157c-.245.69-1.425 1.32-1.969 1.404-.503.077-1.157.11-1.868-.118-.43-.137-.983-.32-1.693-.627-2.978-1.286-4.922-4.294-5.07-4.492-.148-.198-1.21-1.61-1.21-3.072 0-1.462.766-2.181 1.038-2.479.272-.297.593-.372.791-.372.198 0 .396.002.569.01.183.009.428-.069.67.513.247.594.841 2.056.915 2.205.074.149.124.322.025.52-.099.198-.149.322-.297.495-.149.173-.312.387-.446.52-.149.148-.304.309-.13.606.173.297.77 1.27 1.654 2.058 1.136 1.013 2.094 1.327 2.391 1.476.297.148.47.124.643-.074.173-.198.742-.866.94-1.163.198-.297.396-.248.668-.149.272.099 1.732.817 2.029.965.297.149.495.223.569.347.074.124.074.718-.171 1.408z" />
+    </svg>
+  );
+}
+
 export default function App() {
   const [currentTab, setCurrentTab] = useState<NavTab>('available');
   const [theme, setTheme] = useState<ThemeMode>('rose-plum');
@@ -56,9 +157,74 @@ export default function App() {
   const [applicationModalOpen, setApplicationModalOpen] = useState(false);
   const [applicationCat, setApplicationCat] = useState<Cat | null>(null);
   const [appSubmitted, setAppSubmitted] = useState(false);
+  const [appSubmitting, setAppSubmitting] = useState(false);
+  const [appError, setAppError] = useState('');
   const [appRefCode, setAppRefCode] = useState('');
   const [reviewsList, setReviewsList] = useState<Review[]>(REVIEWS_DATA);
   const [newReviewModalOpen, setNewReviewModalOpen] = useState(false);
+
+  // Direct Contact Message State
+  const [contactFormData, setContactFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    kittenOfInterest: 'General Inquiry',
+    subject: 'Kitten Availability & Reservation Question',
+    message: ''
+  });
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [contactRefCode, setContactRefCode] = useState('');
+  const [contactError, setContactError] = useState('');
+
+  // Saved receipt history of reservations & messages sent from this browser
+  const [sentHistory, setSentHistory] = useState<SentSubmission[]>(() => {
+    try {
+      const saved = localStorage.getItem('cc_sent_submissions');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Live Chat Widget State
+  const [liveChatOpen, setLiveChatOpen] = useState(false);
+  const [chatUnread, setChatUnread] = useState(1);
+  const [chatInput, setChatInput] = useState('');
+  const [chatSending, setChatSending] = useState(false);
+  const [chatVisitorName, setChatVisitorName] = useState('');
+  const [chatVisitorEmail, setChatVisitorEmail] = useState('');
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
+    try {
+      const saved = localStorage.getItem('cc_live_chat');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [
+      {
+        id: 'welcome-1',
+        sender: 'agent',
+        text: `Hi there! 🐾 Welcome to Crush & Cuddles Live Chat. Ask us about any of our ${CATS_DATA.length} kittens, reservations, or delivery—every message goes straight to our adoption team!`,
+        time: 'Online now',
+      },
+    ];
+  });
+  const chatEndRef = React.useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('cc_live_chat', JSON.stringify(chatMessages.slice(-30)));
+    } catch {
+      // ignore
+    }
+    if (liveChatOpen) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [chatMessages, liveChatOpen]);
 
   // Matchmaker state
   const [quizAnswers, setQuizAnswers] = useState({
@@ -69,18 +235,19 @@ export default function App() {
   });
   const [quizSubmitted, setQuizSubmitted] = useState(false);
 
-  // Application Form State
+  // Application / Reservation Form State
   const [appFormData, setAppFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
     cityState: '',
-    housingType: 'House (Own)',
-    hasOtherPets: 'Yes, friendly dog/cat',
+    deliveryMethod: 'Flight Nanny Delivery (In-Cabin)',
+    housingType: 'Single Family House (Own)',
+    hasOtherPets: 'No current pets',
     childrenInHome: 'Yes, older kids (6+)',
     catExperience: 'Experienced cat parent',
     timeAloneDaily: '2 to 4 hours',
-    vetNamePhone: 'Oakwood Vet Clinic - Dr. Taylor (555-0192)',
+    vetNamePhone: '',
     message: ''
   });
 
@@ -158,19 +325,208 @@ export default function App() {
     });
   }, [searchQuery, selectedBreed, selectedGender, selectedTrait, sortBy, favoritesOnly, favorites]);
 
-  // Open Application for specific cat
+  // Open Application / Reservation for specific cat
   const handleOpenApply = (cat?: Cat) => {
     setApplicationCat(cat || null);
     setAppSubmitted(false);
+    setAppError('');
     setApplicationModalOpen(true);
   };
 
-  // Submit Application
-  const handleApplicationSubmit = (e: React.FormEvent) => {
+  const recordSentSubmission = (entry: SentSubmission) => {
+    setSentHistory(prev => {
+      const updated = [entry, ...prev].slice(0, 12);
+      try {
+        localStorage.setItem('cc_sent_submissions', JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    });
+  };
+
+  // Submit Reservation / Adoption Application directly on website
+  const handleApplicationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const code = `CC-APP-${Math.floor(1000 + Math.random() * 9000)}`;
-    setAppRefCode(code);
-    setAppSubmitted(true);
+    setAppError('');
+    setAppSubmitting(true);
+
+    const code = `CC-RES-${Math.floor(100000 + Math.random() * 900000)}`;
+    const catLabel = applicationCat ? `${applicationCat.name} (${applicationCat.breed}, ${applicationCat.id})` : 'General Adoption Application';
+
+    try {
+      const result = await sendDirectSubmission(
+        '/api/reservations',
+        {
+          refCode: code,
+          catId: applicationCat?.id || null,
+          catName: applicationCat?.name || 'General Adoption Application',
+          catBreed: applicationCat?.breed || '',
+          adoptionFee: applicationCat?.adoptionFee || null,
+          ...appFormData,
+        },
+        {
+          _subject: `New Kitten Reservation [${code}] - ${catLabel}`,
+          _template: 'table',
+          _captcha: 'false',
+          _replyto: appFormData.email,
+          Reference_Code: code,
+          Kitten: catLabel,
+          Adoption_Fee: applicationCat ? `$${applicationCat.adoptionFee}` : 'TBD',
+          Applicant_Name: appFormData.fullName,
+          Applicant_Email: appFormData.email,
+          Applicant_Phone: appFormData.phone,
+          Location: appFormData.cityState,
+          Preferred_Delivery: appFormData.deliveryMethod,
+          Housing: appFormData.housingType,
+          Other_Pets: appFormData.hasOtherPets,
+          Vet_Reference: appFormData.vetNamePhone || 'Not provided',
+          Notes: appFormData.message || 'No additional notes',
+        }
+      );
+
+      setAppRefCode(result.refCode || code);
+      setAppSubmitted(true);
+      recordSentSubmission({
+        refCode: result.refCode || code,
+        type: 'reservation',
+        summary: applicationCat ? `Reservation for ${applicationCat.name} (${applicationCat.breed})` : 'General Adoption Reservation',
+        sentAt: new Date().toLocaleString(),
+      });
+    } catch (err: any) {
+      setAppError(err?.message || 'Unable to send reservation right now. Please try again or message us on WhatsApp.');
+    } finally {
+      setAppSubmitting(false);
+    }
+  };
+
+  // Submit Direct Message directly on website
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setContactError('');
+    setContactSubmitting(true);
+
+    const code = `CC-MSG-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    try {
+      const result = await sendDirectSubmission(
+        '/api/messages',
+        {
+          refCode: code,
+          ...contactFormData,
+        },
+        {
+          _subject: `New Website Message [${code}] - ${contactFormData.subject}`,
+          _template: 'table',
+          _captcha: 'false',
+          _replyto: contactFormData.email,
+          Reference_Code: code,
+          Sender_Name: contactFormData.fullName,
+          Sender_Email: contactFormData.email,
+          Sender_Phone: contactFormData.phone || 'Not provided',
+          Kitten_Of_Interest: contactFormData.kittenOfInterest,
+          Topic: contactFormData.subject,
+          Message: contactFormData.message,
+        }
+      );
+
+      setContactRefCode(result.refCode || code);
+      setContactSubmitted(true);
+      recordSentSubmission({
+        refCode: result.refCode || code,
+        type: 'message',
+        summary: `${contactFormData.subject}${contactFormData.kittenOfInterest !== 'General Inquiry' ? ` (${contactFormData.kittenOfInterest})` : ''}`,
+        sentAt: new Date().toLocaleString(),
+      });
+      setContactFormData({
+        fullName: '',
+        email: '',
+        phone: '',
+        kittenOfInterest: 'General Inquiry',
+        subject: 'Kitten Availability & Reservation Question',
+        message: ''
+      });
+    } catch (err: any) {
+      setContactError(err?.message || 'Unable to send message right now. Please try again or reach us on WhatsApp.');
+    } finally {
+      setContactSubmitting(false);
+    }
+  };
+
+  // Send Live Chat Message directly on website
+  const handleSendChatMessage = async (textOverride?: string) => {
+    const text = (textOverride ?? chatInput).trim();
+    if (!text || chatSending) return;
+
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const visitorMsgId = `chat-v-${Date.now()}`;
+    const code = `CC-CHAT-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    setChatInput('');
+    setChatSending(true);
+    setChatMessages(prev => [
+      ...prev,
+      { id: visitorMsgId, sender: 'visitor', text, time: nowTime },
+    ]);
+
+    try {
+      const emailPayload: Record<string, string> = {
+        _subject: `New Live Chat Message [${code}]`,
+        _template: 'table',
+        _captcha: 'false',
+        Reference_Code: code,
+        Source: 'Website Live Chat',
+        Sender_Name: chatVisitorName.trim() || 'Live Chat Visitor',
+        Sender_Email: chatVisitorEmail.trim() || 'Not provided (Live Chat)',
+        Message: text,
+      };
+      if (chatVisitorEmail.trim().includes('@')) {
+        emailPayload._replyto = chatVisitorEmail.trim();
+      }
+
+      const result = await sendDirectSubmission(
+        '/api/messages',
+        {
+          refCode: code,
+          source: 'live-chat',
+          fullName: chatVisitorName.trim() || 'Live Chat Visitor',
+          email: chatVisitorEmail.trim() || 'Not provided (Live Chat)',
+          subject: 'Live Chat Message',
+          kittenOfInterest: activeCatModal ? `${activeCatModal.name} (${activeCatModal.breed})` : 'Live Chat Inquiry',
+          message: text,
+        },
+        emailPayload
+      );
+
+      const finalRef = result.refCode || code;
+      setChatMessages(prev => [
+        ...prev.map(m => (m.id === visitorMsgId ? { ...m, refCode: finalRef } : m)),
+        {
+          id: `chat-a-${Date.now()}`,
+          sender: 'agent',
+          text: getLiveChatAutoReply(text),
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+      recordSentSubmission({
+        refCode: finalRef,
+        type: 'message',
+        summary: `Live Chat: ${text.slice(0, 48)}${text.length > 48 ? '...' : ''}`,
+        sentAt: new Date().toLocaleString(),
+      });
+    } catch {
+      setChatMessages(prev => [
+        ...prev,
+        {
+          id: `chat-err-${Date.now()}`,
+          sender: 'agent',
+          text: `We couldn't reach the server right now. Please tap the green WhatsApp icon below to message us directly at ${WHATSAPP_DISPLAY}.`,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+    } finally {
+      setChatSending(false);
+    }
   };
 
   // Submit Review
@@ -259,11 +615,11 @@ export default function App() {
             </div>
 
             <a 
-              href="tel:18004927877" 
-              className="flex items-center gap-1 text-[#FDE8EE] hover:text-white font-semibold transition"
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="flex items-center gap-1.5 text-[#FDE8EE] hover:text-white font-medium transition"
             >
-              <Phone className="w-3.5 h-3.5 text-rose-400" />
-              <span>(800) 492-PURR</span>
+              <Mail className="w-3.5 h-3.5 text-rose-300" />
+              <span>{CONTACT_EMAIL}</span>
             </a>
           </div>
         </div>
@@ -345,6 +701,14 @@ export default function App() {
             >
               FAQ & Care
             </button>
+
+            <button 
+              onClick={() => { setCurrentTab('contact'); setContactSubmitted(false); }}
+              className={`px-3 py-2 rounded-xl transition-all flex items-center gap-1 ${currentTab === 'contact' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
+            >
+              <Send className="w-3.5 h-3.5 text-rose-500" />
+              <span>Contact</span>
+            </button>
           </nav>
 
           {/* Right Header CTAs */}
@@ -362,12 +726,12 @@ export default function App() {
               <span className="text-xs font-bold">{favorites.length}</span>
             </button>
 
-            {/* Apply to Adopt Main Button */}
+            {/* Apply / Reserve Main Button */}
             <button 
               onClick={() => handleOpenApply()}
               className="bg-gradient-to-r from-[#E11D48] to-[#BE123C] hover:from-[#BE123C] hover:to-[#9F1239] text-white px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-sm shadow-md shadow-rose-900/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2"
             >
-              <span>Apply to Adopt</span>
+              <span>Reserve / Adopt</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -416,6 +780,12 @@ export default function App() {
             className={`px-3 py-1.5 rounded-lg ${currentTab === 'faq' ? 'bg-rose-600 text-white' : 'text-stone-700 bg-white'}`}
           >
             FAQ
+          </button>
+          <button 
+            onClick={() => { setCurrentTab('contact'); setContactSubmitted(false); }}
+            className={`px-3 py-1.5 rounded-lg ${currentTab === 'contact' ? 'bg-rose-600 text-white' : 'text-stone-700 bg-white'}`}
+          >
+            Contact ✉️
           </button>
         </div>
       </header>
@@ -636,7 +1006,12 @@ export default function App() {
                       { id: 'persa', label: 'Persian' },
                       { id: 'sphynx', label: 'Sphynx' },
                       { id: 'azul-ruso', label: 'Russian Blue' },
-                      { id: 'siames', label: 'Siamese' }
+                      { id: 'siames', label: 'Siamese' },
+                      { id: 'abyssinian', label: 'Abyssinian' },
+                      { id: 'devon-rex', label: 'Devon Rex' },
+                      { id: 'khao-manee', label: 'Khao Manee' },
+                      { id: 'savannah', label: 'Savannah' },
+                      { id: 'munchkin', label: 'Munchkin' }
                     ].map(b => (
                       <button 
                         key={b.id}
@@ -834,7 +1209,7 @@ export default function App() {
                               onClick={() => handleOpenApply(cat)}
                               className="flex-1 text-xs font-bold py-2 px-2.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white transition text-center shadow-xs"
                             >
-                              Apply
+                              Reserve
                             </button>
                           </div>
 
@@ -1455,22 +1830,257 @@ export default function App() {
                 <h3 className="font-serif text-2xl font-bold">Still have a question?</h3>
                 <p className="text-xs sm:text-sm text-stone-300 mt-1">Our feline placement coordinators are always happy to chat with you.</p>
               </div>
-              <div className="flex gap-3">
-                <a 
-                  href="mailto:adoption@crushandcuddles.com" 
-                  className="bg-white text-stone-900 hover:bg-rose-50 font-bold px-5 py-2.5 rounded-xl text-xs transition"
+              <div className="flex flex-wrap gap-3 justify-center">
+                <button 
+                  onClick={() => { setCurrentTab('contact'); setContactSubmitted(false); }}
+                  className="bg-white text-stone-900 hover:bg-rose-50 font-bold px-5 py-2.5 rounded-xl text-xs transition inline-flex items-center gap-1.5"
                 >
-                  Email Us
-                </a>
+                  <Send className="w-3.5 h-3.5 text-rose-600" />
+                  <span>Send a Message</span>
+                </button>
                 <a 
-                  href="tel:18004927877" 
-                  className="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition"
+                  href={buildWhatsAppUrl("Hello Crush & Cuddles! I have a question about adopting a kitten.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold px-5 py-2.5 rounded-xl text-xs transition inline-flex items-center gap-1.5"
                 >
-                  Call Us Directly
+                  <WhatsAppIcon className="w-4 h-4" />
+                  <span>WhatsApp {WHATSAPP_DISPLAY}</span>
                 </a>
               </div>
             </div>
 
+          </div>
+        )}
+
+        {/* ===================== TAB: CONTACT & DIRECT MESSAGES ===================== */}
+        {currentTab === 'contact' && (
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
+                <Send className="w-3.5 h-3.5" /> Direct On-Site Messaging
+              </span>
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#381A2D] mt-2">
+                Contact Crush & Cuddles Sanctuary
+              </h1>
+              <p className="text-stone-600 text-sm mt-2">
+                Send a message directly on our website—no external email app needed. Every inquiry and kitten reservation goes straight to <strong>{CONTACT_EMAIL}</strong>.
+              </p>
+            </div>
+
+            <div className="grid lg:grid-cols-12 gap-8 items-start">
+              {/* Direct Message Form */}
+              <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-[#E8DFD3] shadow-sm">
+                {contactSubmitted ? (
+                  <div className="py-8 text-center space-y-5">
+                    <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
+                      <CheckCircle2 className="w-10 h-10" />
+                    </div>
+                    <h2 className="font-serif text-3xl font-bold text-[#381A2D]">Message Sent Directly!</h2>
+                    <p className="text-sm text-stone-600 max-w-md mx-auto">
+                      Your message has been delivered directly to <strong>{CONTACT_EMAIL}</strong>. Our adoption team will reply shortly!
+                    </p>
+                    <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200 max-w-xs mx-auto">
+                      <div className="text-xs text-stone-500 uppercase tracking-wider font-semibold">Message Reference:</div>
+                      <div className="font-mono text-xl font-bold text-rose-700 mt-1">{contactRefCode}</div>
+                    </div>
+                    <div className="flex flex-wrap gap-3 justify-center pt-2">
+                      <button
+                        onClick={() => setContactSubmitted(false)}
+                        className="bg-[#381A2D] hover:bg-rose-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition"
+                      >
+                        Send Another Message
+                      </button>
+                      <a
+                        href={buildWhatsAppUrl(`Hello Crush & Cuddles! I just sent message ${contactRefCode} on the website.`)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold px-5 py-2.5 rounded-xl text-xs transition inline-flex items-center gap-1.5"
+                      >
+                        <WhatsAppIcon className="w-4 h-4" />
+                        <span>Follow Up on WhatsApp</span>
+                      </a>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleContactSubmit} className="space-y-4 text-xs">
+                    <div>
+                      <h2 className="font-serif text-2xl font-bold text-[#381A2D]">Send Us a Direct Message</h2>
+                      <p className="text-stone-500 mt-1">Ask about any kitten, request a live video call, or inquire about flight nanny delivery.</p>
+                    </div>
+
+                    {contactError && (
+                      <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-medium">
+                        {contactError}
+                      </div>
+                    )}
+
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-bold text-stone-700 mb-1">Your Name *</label>
+                        <input
+                          required
+                          type="text"
+                          placeholder="Jane Doe"
+                          value={contactFormData.fullName}
+                          onChange={e => setContactFormData({ ...contactFormData, fullName: e.target.value })}
+                          className="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-stone-700 mb-1">Email Address *</label>
+                        <input
+                          required
+                          type="email"
+                          placeholder="you@example.com"
+                          value={contactFormData.email}
+                          onChange={e => setContactFormData({ ...contactFormData, email: e.target.value })}
+                          className="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block font-bold text-stone-700 mb-1">Phone / WhatsApp</label>
+                        <input
+                          type="tel"
+                          placeholder="+1 (555) 123-4567"
+                          value={contactFormData.phone}
+                          onChange={e => setContactFormData({ ...contactFormData, phone: e.target.value })}
+                          className="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-bold text-stone-700 mb-1">Kitten of Interest</label>
+                        <select
+                          value={contactFormData.kittenOfInterest}
+                          onChange={e => setContactFormData({ ...contactFormData, kittenOfInterest: e.target.value })}
+                          className="w-full p-2.5 rounded-xl border border-stone-200 bg-stone-50 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                        >
+                          <option value="General Inquiry">General Inquiry / Not Sure Yet</option>
+                          {CATS_DATA.map(cat => (
+                            <option key={cat.id} value={`${cat.name} (${cat.breed}, ${cat.id})`}>
+                              {cat.name} — {cat.breed} (${cat.adoptionFee})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-stone-700 mb-1">Topic / Subject *</label>
+                      <input
+                        required
+                        type="text"
+                        placeholder="e.g. Video Meet Request, Reservation Question, Delivery Info"
+                        value={contactFormData.subject}
+                        onChange={e => setContactFormData({ ...contactFormData, subject: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-bold text-stone-700 mb-1">Your Message *</label>
+                      <textarea
+                        required
+                        rows={4}
+                        placeholder="Tell us which kitten caught your eye, your city/state, and any questions you have..."
+                        value={contactFormData.message}
+                        onChange={e => setContactFormData({ ...contactFormData, message: e.target.value })}
+                        className="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={contactSubmitting}
+                      className="w-full bg-gradient-to-r from-[#E11D48] to-[#BE123C] hover:from-[#BE123C] hover:to-[#9F1239] disabled:opacity-60 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2"
+                    >
+                      <Send className="w-4 h-4" />
+                      <span>{contactSubmitting ? 'Sending Message Directly...' : 'Send Message Directly'}</span>
+                    </button>
+
+                    <p className="text-[11px] text-stone-400 text-center">
+                      Delivers directly to {CONTACT_EMAIL} without leaving the website.
+                    </p>
+                  </form>
+                )}
+              </div>
+
+              {/* Direct Contact Info & WhatsApp Card */}
+              <div className="lg:col-span-5 space-y-5">
+                <div className="bg-gradient-to-br from-[#381A2D] to-[#4D273D] text-white rounded-3xl p-6 sm:p-7 space-y-5 shadow-md">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-rose-300">Fastest Ways to Reach Us</span>
+                    <h3 className="font-serif text-2xl font-bold mt-1">Direct Sanctuary Desk</h3>
+                  </div>
+
+                  <div className="space-y-3 text-xs">
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className="flex items-center gap-3 p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-rose-500/25 flex items-center justify-center shrink-0">
+                        <Mail className="w-5 h-5 text-rose-200" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-rose-200 font-semibold">Contact Email</div>
+                        <div className="font-bold text-white break-all">{CONTACT_EMAIL}</div>
+                      </div>
+                    </a>
+
+                    <a
+                      href={buildWhatsAppUrl("Hello Crush & Cuddles! I'd like to ask about reserving a kitten.")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1EBE5D] text-white transition shadow-md"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <WhatsAppIcon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="text-emerald-50 font-semibold">Instant WhatsApp Chat</div>
+                        <div className="font-bold text-base">{WHATSAPP_DISPLAY}</div>
+                      </div>
+                    </a>
+                  </div>
+
+                  <div className="pt-2 border-t border-white/15 space-y-2">
+                    <p className="text-xs text-rose-100/85">Ready to hold a specific kitten right now?</p>
+                    <button
+                      onClick={() => handleOpenApply()}
+                      className="w-full bg-white text-[#381A2D] hover:bg-rose-50 font-bold py-2.5 px-4 rounded-xl text-xs transition"
+                    >
+                      Open Kitten Reservation Form →
+                    </button>
+                  </div>
+                </div>
+
+                {/* Recent Sent Receipts */}
+                {sentHistory.length > 0 && (
+                  <div className="bg-white rounded-3xl p-6 border border-[#E8DFD3] shadow-xs space-y-3">
+                    <h4 className="font-serif text-lg font-bold text-[#381A2D] flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      <span>Your Recent Sent Submissions</span>
+                    </h4>
+                    <div className="space-y-2 text-xs">
+                      {sentHistory.map(item => (
+                        <div key={item.refCode} className="p-3 rounded-xl bg-stone-50 border border-stone-200 flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-bold text-stone-900 truncate">{item.summary}</div>
+                            <div className="text-[11px] text-stone-500">{item.sentAt}</div>
+                          </div>
+                          <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 shrink-0">
+                            {item.refCode}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
@@ -1493,10 +2103,24 @@ export default function App() {
             <p className="text-xs text-rose-100/80 leading-relaxed max-w-sm">
               An ethical, loving feline sanctuary and rehoming collective. Dedicated to breeding and raising healthy, affectionate pedigree kittens and cats in authentic family environments.
             </p>
-            <div className="text-xs text-stone-300 space-y-1">
+            <div className="text-xs text-stone-300 space-y-1.5">
               <div>📍 Main Adoption Sanctuary: 1204 Feline Haven Way, Austin, TX</div>
-              <div>📞 Helpline: (800) 492-PURR • (800) 492-7877</div>
-              <div>✉️ Inquiries: hello@crushandcuddles.org</div>
+              <div>
+                <a
+                  href={buildWhatsAppUrl("Hello Crush & Cuddles! I'd like to chat about adopting a kitten.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white inline-flex items-center gap-1.5 text-emerald-300 font-semibold"
+                >
+                  <WhatsAppIcon className="w-3.5 h-3.5" />
+                  <span>WhatsApp: {WHATSAPP_DISPLAY}</span>
+                </a>
+              </div>
+              <div>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white">
+                  ✉️ Inquiries: {CONTACT_EMAIL}
+                </a>
+              </div>
             </div>
           </div>
 
@@ -1508,6 +2132,7 @@ export default function App() {
               <li><button onClick={() => setCurrentTab('breeds')} className="hover:text-white">Breeds Encyclopedia</button></li>
               <li><button onClick={() => setCurrentTab('matchmaker')} className="hover:text-white">Purr Matchmaker Quiz</button></li>
               <li><button onClick={() => setCurrentTab('reviews')} className="hover:text-white">Adoption Testimonials</button></li>
+              <li><button onClick={() => { setCurrentTab('contact'); setContactSubmitted(false); }} className="hover:text-white">Contact & Send Message</button></li>
             </ul>
           </div>
 
@@ -1678,14 +2303,24 @@ export default function App() {
             </div>
 
             {/* Modal Footer CTAs */}
-            <div className="p-4 sm:p-6 bg-stone-50 border-t border-stone-200 flex items-center justify-between gap-4">
+            <div className="p-4 sm:p-6 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3">
               <button 
                 onClick={() => toggleFavorite(activeCatModal.id)}
-                className="flex items-center gap-2 text-xs font-bold text-stone-700 hover:text-rose-600 px-4 py-2.5 rounded-xl border border-stone-200 bg-white"
+                className="flex items-center gap-2 text-xs font-bold text-stone-700 hover:text-rose-600 px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white"
               >
                 <Heart className={`w-4 h-4 ${favorites.includes(activeCatModal.id) ? 'fill-rose-600 text-rose-600' : ''}`} />
-                <span>{favorites.includes(activeCatModal.id) ? 'Saved to Favorites' : 'Add to Favorites'}</span>
+                <span>{favorites.includes(activeCatModal.id) ? 'Saved' : 'Save'}</span>
               </button>
+
+              <a
+                href={buildWhatsAppUrl(`Hello Crush & Cuddles! I'm interested in ${activeCatModal.name} (${activeCatModal.breed}, ID: ${activeCatModal.id}, $${activeCatModal.adoptionFee}). Is this kitten available?`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 text-xs font-bold text-white bg-[#25D366] hover:bg-[#1EBE5D] px-4 py-2.5 rounded-xl transition shadow-xs"
+              >
+                <WhatsAppIcon className="w-4 h-4" />
+                <span>WhatsApp</span>
+              </a>
 
               <button 
                 onClick={() => {
@@ -1693,9 +2328,9 @@ export default function App() {
                   setActiveCatModal(null);
                   handleOpenApply(cat);
                 }}
-                className="flex-1 bg-gradient-to-r from-[#E11D48] to-[#381A2D] hover:from-[#BE123C] hover:to-black text-white font-bold py-3 px-6 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2"
+                className="flex-1 bg-gradient-to-r from-[#E11D48] to-[#381A2D] hover:from-[#BE123C] hover:to-black text-white font-bold py-3 px-5 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2"
               >
-                <span>Apply to Adopt {activeCatModal.name}</span>
+                <span>Reserve & Apply for {activeCatModal.name}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -1722,16 +2357,16 @@ export default function App() {
                 <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h3 className="font-serif text-3xl font-bold text-stone-900">Application Received!</h3>
+                <h3 className="font-serif text-3xl font-bold text-stone-900">Reservation Sent!</h3>
                 <p className="text-sm text-stone-600 max-w-md mx-auto">
-                  Thank you for opening your heart to a feline companion! Our adoption coordinator will review your application and reach out within 24 business hours to schedule your virtual meet & match.
+                  Thank you for opening your heart to a feline companion! Your reservation & adoption application has been sent directly to <strong>{CONTACT_EMAIL}</strong>. Our coordinator will reach out within 24 hours to confirm your kitten hold & meet.
                 </p>
 
                 <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200 max-w-xs mx-auto">
-                  <div className="text-xs text-stone-500 uppercase tracking-wider font-semibold">Your Application Reference:</div>
+                  <div className="text-xs text-stone-500 uppercase tracking-wider font-semibold">Reservation Reference:</div>
                   <div className="font-mono text-xl font-bold text-rose-700 mt-1">{appRefCode}</div>
                   {applicationCat && (
-                    <div className="text-xs text-stone-700 mt-1">Requested Cat: <strong>{applicationCat.name}</strong> ({applicationCat.breed})</div>
+                    <div className="text-xs text-stone-700 mt-1">Reserved Kitten: <strong>{applicationCat.name}</strong> ({applicationCat.breed})</div>
                   )}
                 </div>
 
@@ -1743,28 +2378,34 @@ export default function App() {
                     Back to Adoptable Cats
                   </button>
                   <a 
-                    href={`https://wa.me/18004927877?text=Hello%20Crush%20and%20Cuddles!%20I%20just%20submitted%20adoption%20application%20${appRefCode}%20for%20${applicationCat ? applicationCat.name : 'a%20kitten'}.`}
+                    href={buildWhatsAppUrl(`Hello Crush & Cuddles! I just submitted reservation ${appRefCode} for ${applicationCat ? `${applicationCat.name} (${applicationCat.breed})` : 'a kitten'} on the website.`)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-1.5"
+                    className="bg-[#25D366] hover:bg-[#1EBE5D] text-white px-6 py-2.5 rounded-xl font-bold text-sm inline-flex items-center justify-center gap-1.5"
                   >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Chat on WhatsApp</span>
+                    <WhatsAppIcon className="w-4 h-4" />
+                    <span>WhatsApp {WHATSAPP_DISPLAY}</span>
                   </a>
                 </div>
               </div>
             ) : (
-              /* Application Form */
-              <form onSubmit={handleApplicationSubmit} className="p-6 sm:p-8 space-y-6">
+              /* Reservation & Application Form */
+              <form onSubmit={handleApplicationSubmit} className="p-6 sm:p-8 space-y-5">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-rose-600">Adoption Questionnaire</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-rose-600">Direct On-Site Reservation</span>
                   <h3 className="font-serif text-2xl font-bold text-[#381A2D]">
-                    {applicationCat ? `Apply for ${applicationCat.name}` : 'Crush & Cuddles Adoption Application'}
+                    {applicationCat ? `Reserve & Apply for ${applicationCat.name}` : 'Crush & Cuddles Kitten Reservation'}
                   </h3>
                   <p className="text-xs text-stone-500 mt-1">
-                    Help us get to know you and your home. There are no tricky questions—we just love finding the perfect match!
+                    Submits directly on our website to <strong>{CONTACT_EMAIL}</strong>. No external email client needed!
                   </p>
                 </div>
+
+                {appError && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                    {appError}
+                  </div>
+                )}
 
                 {applicationCat && (
                   <div className="flex items-center gap-3 p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs">
@@ -1857,7 +2498,21 @@ export default function App() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-stone-700 mb-1">Veterinary Clinic / Reference</label>
+                    <label className="block font-bold text-stone-700 mb-1">Preferred Pickup / Delivery Option</label>
+                    <select 
+                      value={appFormData.deliveryMethod}
+                      onChange={e => setAppFormData({...appFormData, deliveryMethod: e.target.value})}
+                      className="w-full p-2.5 rounded-xl border border-stone-200 text-xs bg-stone-50"
+                    >
+                      <option>Flight Nanny Delivery (In-Cabin)</option>
+                      <option>Sanctuary In-Person Pickup</option>
+                      <option>Direct Ground Pet Courier</option>
+                      <option>Undecided — Let's Discuss</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-stone-700 mb-1">Veterinary Clinic / Reference (Optional)</label>
                     <input 
                       type="text" 
                       placeholder="Name of your vet clinic and phone (or 'First time pet parent')" 
@@ -1882,12 +2537,14 @@ export default function App() {
                 <div className="pt-2">
                   <button 
                     type="submit"
-                    className="w-full bg-[#E11D48] hover:bg-[#BE123C] text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-md"
+                    disabled={appSubmitting}
+                    className="w-full bg-[#E11D48] hover:bg-[#BE123C] disabled:opacity-60 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2"
                   >
-                    Submit Adoption Application →
+                    <Send className="w-4 h-4" />
+                    <span>{appSubmitting ? 'Sending Reservation Directly...' : 'Send Reservation & Application →'}</span>
                   </button>
                   <p className="text-[11px] text-stone-400 text-center mt-2">
-                    🔒 No payment needed to apply. Your information is confidential and protected.
+                    🔒 Sends directly on the website to {CONTACT_EMAIL}. No payment needed to apply.
                   </p>
                 </div>
               </form>
@@ -1996,6 +2653,166 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* ===================== FLOATING LIVE CHAT & WHATSAPP FLOAT ICON ===================== */}
+      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+        {/* Interactive Live Chat Panel */}
+        {liveChatOpen && (
+          <div className="w-[330px] sm:w-[370px] bg-white rounded-3xl shadow-2xl border border-[#E8DFD3] overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-4 duration-200">
+            {/* Chat Header */}
+            <div className="bg-gradient-to-r from-[#381A2D] to-[#BE123C] text-white px-5 py-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative w-10 h-10 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                  <MessageCircle className="w-5 h-5 text-white" />
+                  <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#381A2D]" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-serif font-bold text-base leading-tight truncate">Crush & Cuddles Live Chat</div>
+                  <div className="text-[11px] text-rose-100 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+                    <span>Online • Direct to our team</span>
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => setLiveChatOpen(false)}
+                aria-label="Close live chat"
+                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Optional Visitor Info Strip */}
+            <div className="px-4 py-2.5 bg-stone-50 border-b border-stone-200 grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                placeholder="Your name (optional)"
+                value={chatVisitorName}
+                onChange={e => setChatVisitorName(e.target.value)}
+                className="px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+              />
+              <input
+                type="email"
+                placeholder="Your email for reply"
+                value={chatVisitorEmail}
+                onChange={e => setChatVisitorEmail(e.target.value)}
+                className="px-2.5 py-1.5 rounded-lg border border-stone-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-rose-500/40"
+              />
+            </div>
+
+            {/* Messages Thread */}
+            <div className="p-4 space-y-3 h-72 overflow-y-auto bg-[#FAF7F2]/70 text-xs">
+              {chatMessages.map(msg => (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${msg.sender === 'visitor' ? 'items-end' : 'items-start'}`}
+                >
+                  <div
+                    className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl leading-relaxed shadow-2xs ${
+                      msg.sender === 'visitor'
+                        ? 'bg-[#E11D48] text-white rounded-br-sm'
+                        : 'bg-white text-stone-800 border border-[#E8DFD3] rounded-bl-sm'
+                    }`}
+                  >
+                    {msg.text}
+                  </div>
+                  <div className="text-[10px] text-stone-400 mt-1 px-1 flex items-center gap-1.5">
+                    <span>{msg.time}</span>
+                    {msg.refCode && (
+                      <span className="text-emerald-700 font-semibold">• Sent ({msg.refCode})</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {chatSending && (
+                <div className="flex items-start">
+                  <div className="px-3.5 py-2 rounded-2xl bg-white border border-[#E8DFD3] text-stone-500 text-[11px] italic">
+                    Sending directly to coordinator...
+                  </div>
+                </div>
+              )}
+              <div ref={chatEndRef} />
+            </div>
+
+            {/* Quick Reply Chips */}
+            <div className="px-3 py-2 bg-white border-t border-stone-100 flex flex-wrap gap-1.5">
+              {[
+                'How do I reserve a kitten?',
+                'Delivery options?',
+                'Adoption fees & health?',
+              ].map(q => (
+                <button
+                  key={q}
+                  type="button"
+                  disabled={chatSending}
+                  onClick={() => handleSendChatMessage(q)}
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 font-medium border border-rose-200/70 transition disabled:opacity-50"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+
+            {/* Chat Input Bar */}
+            <form
+              onSubmit={e => {
+                e.preventDefault();
+                handleSendChatMessage();
+              }}
+              className="p-3 bg-white border-t border-stone-200 flex items-center gap-2"
+            >
+              <input
+                type="text"
+                placeholder="Type your message..."
+                value={chatInput}
+                onChange={e => setChatInput(e.target.value)}
+                className="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/40 focus:border-rose-500"
+              />
+              <button
+                type="submit"
+                disabled={chatSending || !chatInput.trim()}
+                aria-label="Send live chat message"
+                className="w-10 h-10 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] disabled:opacity-50 text-white flex items-center justify-center transition shrink-0 shadow-xs"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* Stacked Icon-Only Floating Buttons: WhatsApp Float Icon + Live Chat Float Icon */}
+        <div className="flex flex-col items-center gap-3">
+          <a
+            href={buildWhatsAppUrl("Hello Crush & Cuddles! I'd love to ask about adopting or reserving a kitten.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`WhatsApp ${WHATSAPP_DISPLAY}`}
+            aria-label={`Chat on WhatsApp ${WHATSAPP_DISPLAY}`}
+            className="w-14 h-14 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white shadow-xl shadow-emerald-950/25 flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+          >
+            <WhatsAppIcon className="w-7 h-7" />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => {
+              setLiveChatOpen(prev => !prev);
+              setChatUnread(0);
+            }}
+            title="Live Chat"
+            aria-label={liveChatOpen ? 'Close Live Chat' : 'Open Live Chat'}
+            className="relative w-14 h-14 rounded-full bg-gradient-to-tr from-[#381A2D] to-[#E11D48] hover:from-[#4D273D] hover:to-[#BE123C] text-white shadow-xl shadow-rose-950/30 flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+          >
+            {liveChatOpen ? <X className="w-6 h-6" /> : <MessageCircle className="w-7 h-7" />}
+            {!liveChatOpen && chatUnread > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white text-[10px] font-bold flex items-center justify-center">
+                {chatUnread}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
 
     </div>
   );
