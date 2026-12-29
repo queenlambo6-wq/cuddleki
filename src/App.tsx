@@ -1077,7 +1077,7 @@ export default function App() {
                         decoding="async"
                         className="w-full aspect-square object-cover transition-transform duration-700 group-hover:scale-105"
                       />
-                      <div className="absolute top-4 right-4 flex items-center gap-1.5 bg-black/45 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/15">
+                      <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5 bg-black/45 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/15">
                         {heroFeaturedCats.map((fc, idx) => (
                           <button
                             key={fc.id}
@@ -1116,9 +1116,9 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Floating mini badge */}
-                    <div className="absolute -bottom-4 -left-4 bg-white text-stone-900 p-3.5 rounded-2xl shadow-xl border border-stone-200 flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
+                    {/* Floating mini badge — positioned top-left so bottom CTA buttons stay completely clear */}
+                    <div className="absolute -top-4 -left-3 sm:-left-5 z-20 bg-white text-stone-900 px-3.5 py-2.5 rounded-2xl shadow-xl border border-stone-200 flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
                         ✓
                       </div>
                       <div>
