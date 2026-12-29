@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "seo": "node scripts/generate-seo.mjs",
-    "build": "node scripts/generate-seo.mjs && vite build",
+    "build": "node scripts/generate-seo.mjs && vite build && node scripts/prerender-seo.mjs",
     "preview": "vite preview",
     "start": "node server.mjs",
     "clean": "rm -rf dist server.js",

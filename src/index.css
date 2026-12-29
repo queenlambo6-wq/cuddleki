@@ -58,6 +58,10 @@
     --health-bg: #CCFBF1;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: var(--bg-page);
     color: var(--text-main);
@@ -69,6 +73,14 @@
   h1, h2, h3, .font-serif {
     font-family: 'Playfair Display', Georgia, Cambria, serif;
   }
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 /* Custom scrollbar & animations */

@@ -30,7 +30,7 @@ import { CATS_DATA, Cat } from './data/cats';
 import { BREEDS_GUIDE, BreedGuide } from './data/breeds';
 import { REVIEWS_DATA, FAQS_DATA, Review } from './data/reviews';
 
-type NavTab = 'available' | 'breeds' | 'process' | 'guarantee' | 'matchmaker' | 'reviews' | 'calculator' | 'faq' | 'contact';
+type NavTab = 'available' | 'breeds' | 'process' | 'guarantee' | 'matchmaker' | 'reviews' | 'calculator' | 'faq' | 'contact' | 'sitemap';
 type ThemeMode = 'rose-plum' | 'honey-amber' | 'midnight-lavender';
 
 interface SentSubmission {
@@ -149,6 +149,7 @@ const TAB_TO_PATH: Record<NavTab, string> = {
   calculator: '/',
   faq: '/faq',
   contact: '/contact',
+  sitemap: '/sitemap',
 };
 
 function parseRouteFromLocation(): { tab: NavTab; breed: string; cat: Cat | null; query: string } {
@@ -181,6 +182,7 @@ function parseRouteFromLocation(): { tab: NavTab; breed: string; cat: Cat | null
   if (pathname === '/reviews') return { tab: 'reviews', breed: 'all', cat: null, query };
   if (pathname === '/faq') return { tab: 'faq', breed: 'all', cat: null, query };
   if (pathname === '/contact') return { tab: 'contact', breed: 'all', cat: null, query };
+  if (pathname === '/sitemap') return { tab: 'sitemap', breed: 'all', cat: null, query };
 
   return { tab: 'available', breed: 'all', cat: null, query };
 }
@@ -206,6 +208,23 @@ export default function App() {
 
   // Modals & Drawers
   const [activeCatModal, setActiveCatModal] = useState<Cat | null>(initialRoute.cat);
+  const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
+  const [heroIndex, setHeroIndex] = useState(0);
+
+  const heroFeaturedCats = useMemo(() => {
+    const ids = ['CC-101', 'CC-164', 'CC-146', 'CC-138', 'CC-157', 'CC-154'];
+    const found = ids.map(id => CATS_DATA.find(c => c.id === id)).filter((c): c is Cat => Boolean(c));
+    return found.length > 0 ? found : [CATS_DATA[0]];
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHeroIndex(prev => (prev + 1) % heroFeaturedCats.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [heroFeaturedCats.length]);
+
+  const currentHeroCat = heroFeaturedCats[heroIndex] || CATS_DATA[0];
   const [applicationModalOpen, setApplicationModalOpen] = useState(false);
   const [applicationCat, setApplicationCat] = useState<Cat | null>(null);
   const [appSubmitted, setAppSubmitted] = useState(false);
@@ -374,6 +393,9 @@ export default function App() {
     } else if (currentTab === 'contact') {
       title = `Contact & Reserve a Kitten Directly | Crush & Cuddles Cats Adoption`;
       description = `Send a direct message or kitten reservation right on our website to ${CONTACT_EMAIL}, or chat with us on WhatsApp at ${WHATSAPP_DISPLAY}.`;
+    } else if (currentTab === 'sitemap') {
+      title = `Website Sitemap — All 14 Breeds & ${CATS_DATA.length} Kittens ($400) | Crush & Cuddles`;
+      description = `Complete directory of all ${CATS_DATA.length} available pedigree kittens across 14 breeds, adoption guides, health guarantee, reviews, and XML sitemap at Crush & Cuddles Cats Adoption.`;
     }
 
     const currentFullPath = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -798,92 +820,100 @@ export default function App() {
 
       {/* 2. MAIN HEADER & BRAND NAVIGATION */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E8DFD3] shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-3">
           
           {/* Brand Logo */}
           <button 
-            onClick={() => { setCurrentTab('available'); setFavoritesOnly(false); }}
-            className="flex items-center gap-3 text-left group"
+            onClick={() => { setCurrentTab('available'); setSelectedBreed('all'); setFavoritesOnly(false); }}
+            className="flex items-center gap-2.5 text-left group shrink-0"
           >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#381A2D] to-[#E11D48] flex items-center justify-center text-white shadow-md shadow-rose-950/20 group-hover:scale-105 transition-transform">
-              <Heart className="w-6 h-6 fill-white text-white animate-pulse" />
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#381A2D] to-[#E11D48] flex items-center justify-center text-white shadow-md shadow-rose-950/20 group-hover:scale-105 transition-transform">
+              <Heart className="w-5 h-5 fill-white text-white" />
             </div>
             <div>
-              <div className="font-serif text-2xl font-bold tracking-tight text-[#381A2D] leading-none">
+              <div className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#381A2D] leading-none whitespace-nowrap">
                 Crush & <span className="text-[#E11D48]">Cuddles</span>
               </div>
-              <div className="text-[11px] tracking-wider uppercase font-semibold text-stone-500 mt-1">
-                Cats & Kittens Adoption
+              <div className="text-[10px] tracking-wider uppercase font-semibold text-stone-500 mt-1 whitespace-nowrap">
+                Pedigree Cat Adoption
               </div>
             </div>
           </button>
 
-          {/* Nav Tabs */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm font-medium text-stone-700">
-            <button 
-              onClick={() => { setCurrentTab('available'); setFavoritesOnly(false); }}
-              className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 ${currentTab === 'available' && !favoritesOnly ? 'bg-rose-50 text-[#E11D48] font-bold shadow-xs' : 'hover:bg-stone-100 hover:text-stone-900'}`}
+          {/* Nav Tabs — Crisp Single-Line Editorial Navigation */}
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[13px] font-medium text-stone-700 whitespace-nowrap">
+            <a
+              href="/"
+              onClick={e => { e.preventDefault(); setCurrentTab('available'); setSelectedBreed('all'); setFavoritesOnly(false); }}
+              className={`px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap ${currentTab === 'available' && !favoritesOnly ? 'bg-rose-50 text-[#E11D48] font-bold shadow-2xs' : 'hover:bg-stone-100 hover:text-stone-900'}`}
             >
-              <span>Adoptable Cats</span>
-              <span className="text-xs px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">
+              <span>Kittens</span>
+              <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">
                 {CATS_DATA.length}
               </span>
-            </button>
+            </a>
 
-            <button 
-              onClick={() => setCurrentTab('breeds')}
-              className={`px-3 py-2 rounded-xl transition-all ${currentTab === 'breeds' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
+            <a
+              href="/breeds"
+              onClick={e => { e.preventDefault(); setCurrentTab('breeds'); }}
+              className={`px-2.5 xl:px-3 py-2 rounded-xl transition-all whitespace-nowrap ${currentTab === 'breeds' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
             >
-              Breeds Guide
-            </button>
+              Breeds
+            </a>
 
-            <button 
-              onClick={() => setCurrentTab('process')}
-              className={`px-3 py-2 rounded-xl transition-all ${currentTab === 'process' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
+            <a
+              href="/adoption-process"
+              onClick={e => { e.preventDefault(); setCurrentTab('process'); }}
+              className={`px-2.5 xl:px-3 py-2 rounded-xl transition-all whitespace-nowrap ${currentTab === 'process' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
             >
-              Adoption Process
-            </button>
+              Process
+            </a>
 
-            <button 
-              onClick={() => setCurrentTab('guarantee')}
-              className={`px-3 py-2 rounded-xl transition-all ${currentTab === 'guarantee' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
+            <a
+              href="/health-guarantee"
+              onClick={e => { e.preventDefault(); setCurrentTab('guarantee'); }}
+              className={`px-2.5 xl:px-3 py-2 rounded-xl transition-all whitespace-nowrap ${currentTab === 'guarantee' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
             >
-              Health Guarantee
-            </button>
+              Guarantee
+            </a>
 
-            <button 
-              onClick={() => setCurrentTab('matchmaker')}
-              className={`px-3 py-2 rounded-xl transition-all flex items-center gap-1 ${currentTab === 'matchmaker' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
+            <a
+              href="/matchmaker"
+              onClick={e => { e.preventDefault(); setCurrentTab('matchmaker'); }}
+              className={`px-2.5 xl:px-3 py-2 rounded-xl transition-all flex items-center gap-1 whitespace-nowrap ${currentTab === 'matchmaker' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Matchmaker Quiz</span>
-            </button>
+              <span>Quiz</span>
+            </a>
 
-            <button 
-              onClick={() => setCurrentTab('reviews')}
-              className={`px-3 py-2 rounded-xl transition-all ${currentTab === 'reviews' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
+            <a
+              href="/reviews"
+              onClick={e => { e.preventDefault(); setCurrentTab('reviews'); }}
+              className={`px-2.5 xl:px-3 py-2 rounded-xl transition-all whitespace-nowrap ${currentTab === 'reviews' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
             >
-              Happy Tails
-            </button>
+              Reviews
+            </a>
 
-            <button 
-              onClick={() => setCurrentTab('faq')}
-              className={`px-3 py-2 rounded-xl transition-all ${currentTab === 'faq' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
+            <a
+              href="/faq"
+              onClick={e => { e.preventDefault(); setCurrentTab('faq'); }}
+              className={`px-2.5 xl:px-3 py-2 rounded-xl transition-all whitespace-nowrap ${currentTab === 'faq' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
             >
-              FAQ & Care
-            </button>
+              FAQ
+            </a>
 
-            <button 
-              onClick={() => { setCurrentTab('contact'); setContactSubmitted(false); }}
-              className={`px-3 py-2 rounded-xl transition-all flex items-center gap-1 ${currentTab === 'contact' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
+            <a
+              href="/contact"
+              onClick={e => { e.preventDefault(); setCurrentTab('contact'); setContactSubmitted(false); }}
+              className={`px-2.5 xl:px-3 py-2 rounded-xl transition-all flex items-center gap-1 whitespace-nowrap ${currentTab === 'contact' ? 'bg-rose-50 text-[#E11D48] font-bold' : 'hover:bg-stone-100 hover:text-stone-900'}`}
             >
               <Send className="w-3.5 h-3.5 text-rose-500" />
               <span>Contact</span>
-            </button>
+            </a>
           </nav>
 
           {/* Right Header CTAs */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Wishlist Button */}
             <button 
               onClick={() => {
@@ -900,7 +930,7 @@ export default function App() {
             {/* Apply / Reserve Main Button */}
             <button 
               onClick={() => handleOpenApply()}
-              className="bg-gradient-to-r from-[#E11D48] to-[#BE123C] hover:from-[#BE123C] hover:to-[#9F1239] text-white px-4 sm:px-5 py-2.5 rounded-xl font-semibold text-sm shadow-md shadow-rose-900/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2"
+              className="bg-gradient-to-r from-[#E11D48] to-[#BE123C] hover:from-[#BE123C] hover:to-[#9F1239] text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow-md shadow-rose-900/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>Reserve / Adopt</span>
               <ArrowRight className="w-4 h-4" />
@@ -1036,40 +1066,51 @@ export default function App() {
                 <div className="lg:col-span-5 relative">
                   <div className="relative mx-auto max-w-sm sm:max-w-md">
                     
-                    {/* Glowing highlight frame */}
+                    {/* Glowing highlight frame — Interactive Multi-Breed Spotlight */}
                     <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 bg-stone-900 group">
                       <img 
-                        src="/img/gatitos/norman.jpg" 
-                        alt="Norman the Ragdoll kitten available for $400 adoption at Crush & Cuddles" 
+                        src={currentHeroCat.image} 
+                        alt={`${currentHeroCat.name} the ${currentHeroCat.breed} kitten available for $${currentHeroCat.adoptionFee} adoption at Crush & Cuddles`} 
                         width={600}
                         height={600}
                         fetchPriority="high"
                         decoding="async"
                         className="w-full aspect-square object-cover transition-transform duration-700 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6 text-white">
+                      <div className="absolute top-4 right-4 flex items-center gap-1.5 bg-black/45 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/15">
+                        {heroFeaturedCats.map((fc, idx) => (
+                          <button
+                            key={fc.id}
+                            type="button"
+                            onClick={() => setHeroIndex(idx)}
+                            aria-label={`Spotlight ${fc.name} (${fc.breed})`}
+                            className={`h-2 rounded-full transition-all ${idx === heroIndex ? 'w-6 bg-amber-300' : 'w-2 bg-white/50 hover:bg-white/80'}`}
+                          />
+                        ))}
+                      </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-6 text-white">
                         <div className="flex items-center justify-between mb-2">
                           <span className="px-3 py-1 rounded-full bg-rose-600 text-xs font-bold tracking-wide">
-                            Ragdoll • 11 Weeks
+                            {currentHeroCat.breed} • {currentHeroCat.age}
                           </span>
-                          <span className="text-amber-300 font-bold font-serif text-xl">$400 Adoption Fee</span>
+                          <span className="text-amber-300 font-bold font-serif text-xl">${currentHeroCat.adoptionFee} Adoption Fee</span>
                         </div>
-                        <h3 className="font-serif text-2xl font-bold">Norman the Snuggle Bear</h3>
+                        <h3 className="font-serif text-2xl font-bold">{currentHeroCat.name}</h3>
                         <p className="text-xs text-stone-200 line-clamp-2 mt-1">
-                          Ultra-gentle floppy cuddler who purrs the moment you pick him up. Tested, vaccinated, and microchipped.
+                          {currentHeroCat.bio}
                         </p>
                         <div className="mt-3 pt-3 border-t border-white/20 flex gap-2">
                           <button 
-                            onClick={() => setActiveCatModal(CATS_DATA[0])}
+                            onClick={() => setActiveCatModal(currentHeroCat)}
                             className="flex-1 bg-white text-stone-900 hover:bg-rose-50 font-bold py-2 px-3 rounded-lg text-xs transition"
                           >
-                            Meet Norman
+                            Meet {currentHeroCat.name}
                           </button>
                           <button 
-                            onClick={() => handleOpenApply(CATS_DATA[0])}
+                            onClick={() => handleOpenApply(currentHeroCat)}
                             className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-3 rounded-lg text-xs transition"
                           >
-                            Apply to Adopt
+                            Reserve Now
                           </button>
                         </div>
                       </div>
@@ -1089,6 +1130,32 @@ export default function App() {
                   </div>
                 </div>
 
+              </div>
+            </section>
+
+            {/* VERIFIED SANCTUARY METRICS & E-E-A-T TRUST STRIP */}
+            <section className="bg-white border-b border-[#E8DFD3] py-5 px-4 sm:px-6 shadow-2xs">
+              <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
+                <div className="px-2">
+                  <div className="font-serif text-2xl font-bold text-[#381A2D]">{CATS_DATA.length}</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Available Kittens</div>
+                </div>
+                <div className="px-2">
+                  <div className="font-serif text-2xl font-bold text-[#381A2D]">{BREEDS_GUIDE.length}</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Pedigree Breeds</div>
+                </div>
+                <div className="px-2">
+                  <div className="font-serif text-2xl font-bold text-amber-700">$400</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">All-Inclusive Fee</div>
+                </div>
+                <div className="px-2">
+                  <div className="font-serif text-2xl font-bold text-emerald-700">4.9 ★</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">350+ Verified Reviews</div>
+                </div>
+                <div className="col-span-2 md:col-span-1 px-2">
+                  <div className="font-serif text-2xl font-bold text-[#E11D48]">48 States</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Flight Nanny Delivery</div>
+                </div>
               </div>
             </section>
 
@@ -1455,6 +1522,66 @@ export default function App() {
                   </div>
                 </div>
 
+              </div>
+            </section>
+
+            {/* EDITORIAL SEO & ADOPTION GUIDE SECTION */}
+            <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+              <div className="bg-white rounded-3xl p-8 sm:p-12 border border-[#E8DFD3] shadow-xs space-y-8">
+                <div className="max-w-3xl">
+                  <span className="text-xs font-bold uppercase tracking-wider text-rose-600">Trusted Pedigree Kitten Sanctuary</span>
+                  <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#381A2D] mt-1">
+                    Adopt Certified Healthy Pedigree Kittens for $400 Nationwide
+                  </h2>
+                  <p className="text-sm text-stone-600 mt-3 leading-relaxed">
+                    Whether you are searching for a floppy <strong>Ragdoll</strong>, gentle-giant <strong>Maine Coon</strong>, hairless <strong>Sphynx</strong>, short-legged <strong>Munchkin</strong>, velvet-curled <strong>Devon Rex</strong>, exotic spotted <strong>Savannah</strong>, rare diamond-eyed <strong>Khao Manee</strong>, or sun-kissed <strong>Abyssinian</strong>, every companion at <strong>Crush & Cuddles Cats Adoption</strong> is raised inside a warm family home and rehomed for a transparent <strong>$400 adoption fee</strong>.
+                  </p>
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-6 text-xs text-stone-600 leading-relaxed">
+                  <article className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8DFD3] space-y-2">
+                    <h3 className="font-serif text-base font-bold text-[#381A2D]">Hypoallergenic &amp; Allergy-Friendly Kittens</h3>
+                    <p>
+                      Families with mild cat allergies frequently choose our naturally low-allergen <a href="/breeds/siberiano" onClick={e => { e.preventDefault(); setSelectedBreed('siberiano'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Siberian kittens</a>, suede-soft <a href="/breeds/sphynx" onClick={e => { e.preventDefault(); setSelectedBreed('sphynx'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Sphynx kittens</a>, minimal-shedding <a href="/breeds/devon-rex" onClick={e => { e.preventDefault(); setSelectedBreed('devon-rex'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Devon Rex kittens</a>, <a href="/breeds/azul-ruso" onClick={e => { e.preventDefault(); setSelectedBreed('azul-ruso'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Russian Blues</a>, <a href="/breeds/bengali" onClick={e => { e.preventDefault(); setSelectedBreed('bengali'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Bengals</a>, and <a href="/breeds/savannah" onClick={e => { e.preventDefault(); setSelectedBreed('savannah'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Savannah kittens</a>.
+                    </p>
+                  </article>
+
+                  <article className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8DFD3] space-y-2">
+                    <h3 className="font-serif text-base font-bold text-[#381A2D]">Rare &amp; Family-Favorite Breeds</h3>
+                    <p>
+                      Looking for a gentle lap companion? Explore our adorable short-legged <a href="/breeds/munchkin" onClick={e => { e.preventDefault(); setSelectedBreed('munchkin'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Munchkin kittens</a>, plush <a href="/breeds/british-shorthair" onClick={e => { e.preventDefault(); setSelectedBreed('british-shorthair'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">British Shorthairs</a>, regal <a href="/breeds/khao-manee" onClick={e => { e.preventDefault(); setSelectedBreed('khao-manee'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Khao Manee kittens</a>, athletic <a href="/breeds/abyssinian" onClick={e => { e.preventDefault(); setSelectedBreed('abyssinian'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Abyssinians</a>, <a href="/breeds/ragdoll" onClick={e => { e.preventDefault(); setSelectedBreed('ragdoll'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Ragdolls</a>, and <a href="/breeds/maine-coon" onClick={e => { e.preventDefault(); setSelectedBreed('maine-coon'); window.scrollTo({ top: 450, behavior: 'smooth' }); }} className="text-rose-700 font-semibold underline">Maine Coons</a>.
+                    </p>
+                  </article>
+
+                  <article className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8DFD3] space-y-2">
+                    <h3 className="font-serif text-base font-bold text-[#381A2D]">Safe Nationwide Flight Nanny &amp; Ground Delivery</h3>
+                    <p>
+                      Adopt from anywhere in the US or Canada with confidence. Pick up at our Austin, TX sanctuary, or welcome your kitten via our in-cabin Flight Nanny escort or climate-controlled doorstep courier. Every kitten includes core shots, ISO microchip, negative FeLV/FIV test, and our written 1-Year Genetic Health Guarantee.
+                    </p>
+                  </article>
+                </div>
+
+                <div className="pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4">
+                  <div className="text-xs text-stone-500">
+                    Want to browse every breed and all {CATS_DATA.length} kittens on one page?
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <a
+                      href="/sitemap"
+                      onClick={e => { e.preventDefault(); setCurrentTab('sitemap'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                      className="px-4 py-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-800 font-bold text-xs transition"
+                    >
+                      View Full Site Directory (Sitemap) →
+                    </a>
+                    <a
+                      href="/breeds"
+                      onClick={e => { e.preventDefault(); setCurrentTab('breeds'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                      className="px-4 py-2 rounded-xl bg-[#381A2D] hover:bg-rose-700 text-white font-bold text-xs transition"
+                    >
+                      Compare All {BREEDS_GUIDE.length} Breeds
+                    </a>
+                  </div>
+                </div>
               </div>
             </section>
           </div>
@@ -2262,6 +2389,142 @@ export default function App() {
           </div>
         )}
 
+        {/* ===================== TAB: HTML SITEMAP & COMPLETE DIRECTORY ===================== */}
+        {currentTab === 'sitemap' && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
+            <div className="text-center max-w-2xl mx-auto">
+              <span className="text-xs font-bold uppercase tracking-wider text-rose-600">Complete Site Directory</span>
+              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#381A2D] mt-1">
+                Crush &amp; Cuddles Website Sitemap
+              </h1>
+              <p className="text-stone-600 text-sm mt-2">
+                Direct links to every sanctuary guide, all {BREEDS_GUIDE.length} pedigree kitten breeds, all {CATS_DATA.length} adoptable kittens ($400), and our Google XML Sitemap.
+              </p>
+            </div>
+
+            {/* Main Pages & Search Engine Feeds */}
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="bg-white rounded-3xl p-6 border border-[#E8DFD3] shadow-xs space-y-4">
+                <h2 className="font-serif text-xl font-bold text-[#381A2D]">Main Sanctuary Pages</h2>
+                <ul className="grid sm:grid-cols-2 gap-2.5 text-xs">
+                  {[
+                    { label: `Adoptable Kittens (${CATS_DATA.length})`, path: '/', tab: 'available' as NavTab },
+                    { label: `Pedigree Breeds Guide (${BREEDS_GUIDE.length})`, path: '/breeds', tab: 'breeds' as NavTab },
+                    { label: '4-Step Adoption Process', path: '/adoption-process', tab: 'process' as NavTab },
+                    { label: '1-Year Health Guarantee', path: '/health-guarantee', tab: 'guarantee' as NavTab },
+                    { label: 'Kitten Matchmaker Quiz', path: '/matchmaker', tab: 'matchmaker' as NavTab },
+                    { label: 'Happy Tails Reviews (4.9★)', path: '/reviews', tab: 'reviews' as NavTab },
+                    { label: 'Adoption FAQ & Care', path: '/faq', tab: 'faq' as NavTab },
+                    { label: 'Contact & Reserve Directly', path: '/contact', tab: 'contact' as NavTab },
+                  ].map(link => (
+                    <li key={link.path}>
+                      <a
+                        href={link.path}
+                        onClick={e => {
+                          e.preventDefault();
+                          setSelectedBreed('all');
+                          setFavoritesOnly(false);
+                          setCurrentTab(link.tab);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 hover:bg-rose-50 text-stone-800 hover:text-rose-700 font-semibold transition border border-stone-200/70"
+                      >
+                        <span>{link.label}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="bg-white rounded-3xl p-6 border border-[#E8DFD3] shadow-xs space-y-4">
+                <h2 className="font-serif text-xl font-bold text-[#381A2D]">Search Engine &amp; Crawler Feeds</h2>
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  Machine-readable XML Sitemap (including Google Image Sitemap entries for all {CATS_DATA.length} kittens), crawl rules, and AI search summary.
+                </p>
+                <div className="space-y-2.5 text-xs">
+                  <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold border border-emerald-200 transition">
+                    <span>Google XML &amp; Image Sitemap (/sitemap.xml)</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                  <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-xl bg-stone-50 hover:bg-stone-100 text-stone-800 font-semibold border border-stone-200 transition">
+                    <span>Search Crawler Policy (/robots.txt)</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                  <a href="/llms.txt" target="_blank" rel="noopener noreferrer" className="flex items-center justify-between p-3 rounded-xl bg-stone-50 hover:bg-stone-100 text-stone-800 font-semibold border border-stone-200 transition">
+                    <span>AI Search Directory Summary (/llms.txt)</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* All 14 Breeds & Every Individual Kitten Link */}
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8DFD3] shadow-xs space-y-6">
+              <div>
+                <h2 className="font-serif text-2xl font-bold text-[#381A2D]">
+                  All {BREEDS_GUIDE.length} Breeds &amp; {CATS_DATA.length} Individual Kitten Pages
+                </h2>
+                <p className="text-xs text-stone-500 mt-1">Click any breed or kitten to jump straight to their profile and reserve directly for $400.</p>
+              </div>
+
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {BREEDS_GUIDE.map(breed => {
+                  const breedCats = CATS_DATA.filter(c => c.breedSlug === breed.id);
+                  return (
+                    <div key={breed.id} className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E8DFD3] space-y-3">
+                      <div className="flex items-center justify-between gap-2 border-b border-[#E8DFD3] pb-2.5">
+                        <a
+                          href={`/breeds/${breed.id}`}
+                          onClick={e => {
+                            e.preventDefault();
+                            setSelectedBreed(breed.id);
+                            setFavoritesOnly(false);
+                            setCurrentTab('available');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="font-serif text-lg font-bold text-[#381A2D] hover:text-rose-600 transition"
+                        >
+                          {breed.name} Kittens
+                        </a>
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                          {breedCats.length} available
+                        </span>
+                      </div>
+                      <ul className="space-y-1.5 text-xs">
+                        {breedCats.map(cat => (
+                          <li key={cat.id}>
+                            <a
+                              href={`/kitten/${getCatSlug(cat)}`}
+                              onClick={e => {
+                                e.preventDefault();
+                                setCurrentTab('available');
+                                setActiveCatModal(cat);
+                              }}
+                              className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-white transition text-stone-700 hover:text-rose-700"
+                            >
+                              <img
+                                src={cat.image}
+                                alt={`${cat.name} ${cat.breed} kitten`}
+                                width={32}
+                                height={32}
+                                loading="lazy"
+                                className="w-8 h-8 rounded-lg object-cover shrink-0 bg-stone-200"
+                              />
+                              <span className="font-semibold truncate flex-1">{cat.name}</span>
+                              <span className="text-[11px] text-stone-400 shrink-0">{cat.gender} • ${cat.adoptionFee}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
       </main>
 
       {/* 4. FOOTER */}
@@ -2362,6 +2625,17 @@ export default function App() {
                 {b.name} Kittens
               </a>
             ))}
+            <a
+              href="/sitemap"
+              onClick={e => {
+                e.preventDefault();
+                setCurrentTab('sitemap');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="text-amber-300 hover:text-amber-200 font-semibold underline-offset-4 hover:underline"
+            >
+              HTML Sitemap
+            </a>
             <a href="/sitemap.xml" className="text-amber-300/90 hover:text-amber-200 underline-offset-4 hover:underline">
               XML Sitemap
             </a>
@@ -2506,6 +2780,41 @@ export default function App() {
                 </p>
               </div>
 
+              {/* Share & Direct SEO Link Bar (Organic Link & Social Sharing) */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-stone-100 text-xs">
+                <span className="font-semibold text-stone-500">Share {activeCatModal.name}'s profile:</span>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/kitten/${getCatSlug(activeCatModal)}`;
+                      navigator.clipboard?.writeText(url).catch(() => {});
+                      setCopiedLinkId(activeCatModal.id);
+                      window.setTimeout(() => setCopiedLinkId(null), 2000);
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700 font-semibold transition"
+                  >
+                    {copiedLinkId === activeCatModal.id ? '✓ Link Copied!' : 'Copy Link'}
+                  </button>
+                  <a
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`https://www.crushandcuddlescatsadoption.com/kitten/${getCatSlug(activeCatModal)}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold transition"
+                  >
+                    Facebook
+                  </a>
+                  <a
+                    href={`https://pinterest.com/pin/create/button/?url=${encodeURIComponent(`https://www.crushandcuddlescatsadoption.com/kitten/${getCatSlug(activeCatModal)}`)}&media=${encodeURIComponent(`https://www.crushandcuddlescatsadoption.com${activeCatModal.image}`)}&description=${encodeURIComponent(`Adopt ${activeCatModal.name} — ${activeCatModal.breed} Kitten ($${activeCatModal.adoptionFee}) at Crush & Cuddles`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 font-semibold transition"
+                  >
+                    Pinterest
+                  </a>
+                </div>
+              </div>
+
             </div>
 
             {/* Modal Footer CTAs */}
@@ -2517,16 +2826,6 @@ export default function App() {
                 <Heart className={`w-4 h-4 ${favorites.includes(activeCatModal.id) ? 'fill-rose-600 text-rose-600' : ''}`} />
                 <span>{favorites.includes(activeCatModal.id) ? 'Saved' : 'Save'}</span>
               </button>
-
-              <a
-                href={buildWhatsAppUrl(`Hello Crush & Cuddles! I'm interested in ${activeCatModal.name} (${activeCatModal.breed}, ID: ${activeCatModal.id}, $${activeCatModal.adoptionFee}). Is this kitten available?`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 text-xs font-bold text-white bg-[#25D366] hover:bg-[#1EBE5D] px-4 py-2.5 rounded-xl transition shadow-xs"
-              >
-                <WhatsAppIcon className="w-4 h-4" />
-                <span>WhatsApp</span>
-              </a>
 
               <button 
                 onClick={() => {

@@ -92,6 +92,7 @@ export function buildSitemapXml(siteUrl = DEFAULT_SITE_URL) {
     { loc: '/reviews', changefreq: 'weekly', priority: '0.85' },
     { loc: '/faq', changefreq: 'monthly', priority: '0.8' },
     { loc: '/contact', changefreq: 'monthly', priority: '0.85' },
+    { loc: '/sitemap', changefreq: 'weekly', priority: '0.75' },
   ];
 
   const entries = [];
@@ -177,16 +178,53 @@ Sitemap: ${baseUrl}/sitemap.xml
 `;
 }
 
+export function buildLlmsTxt(siteUrl = DEFAULT_SITE_URL) {
+  const baseUrl = siteUrl.replace(/\/+$/, '');
+  const cats = parseCatsFromSource();
+  const breeds = parseBreedsFromSource();
+  const breedLines = breeds.map(b => {
+    const count = cats.filter(c => c.breedSlug === b.id).length;
+    return `- [${b.name} Kittens (${count} available, $400)](${baseUrl}/breeds/${b.id}): ${b.tagline}`;
+  }).join('\n');
+
+  return `# Crush & Cuddles Cats Adoption
+
+> Ethical, home-raised pedigree kitten & cat adoption sanctuary in Austin, TX with nationwide Flight Nanny and ground courier delivery across 48 US states & Canada. All ${cats.length} available kittens across ${breeds.length} breeds have a flat $400 adoption fee including core vaccinations, ISO microchip, negative FeLV/FIV test, starter kit, 30-day pet insurance, and a written 1-Year Congenital & Genetic Health Guarantee.
+
+## Contact
+- Website: ${baseUrl}/
+- Email: crushandcuddlecatsadopt@gmail.com
+- WhatsApp: +1 (742) 372-2077
+- Sitemap: ${baseUrl}/sitemap.xml
+
+## Core Pages
+- [Adoptable Kittens (${cats.length})](${baseUrl}/)
+- [14 Pedigree Cat Breeds Guide](${baseUrl}/breeds)
+- [4-Step Adoption Process & Nationwide Delivery](${baseUrl}/adoption-process)
+- [1-Year Genetic Health Guarantee](${baseUrl}/health-guarantee)
+- [Kitten Matchmaker Quiz](${baseUrl}/matchmaker)
+- [Verified Adopter Reviews (4.9/5 from 350+ families)](${baseUrl}/reviews)
+- [Adoption FAQ & Care](${baseUrl}/faq)
+- [Contact & Reserve Directly](${baseUrl}/contact)
+- [Full HTML Sitemap](${baseUrl}/sitemap)
+
+## Available Kitten Breeds ($400)
+${breedLines}
+`;
+}
+
 // Run directly from CLI
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   fs.mkdirSync(PUBLIC_DIR, { recursive: true });
   const sitemapXml = buildSitemapXml(DEFAULT_SITE_URL);
   const robotsTxt = buildRobotsTxt(DEFAULT_SITE_URL);
+  const llmsTxt = buildLlmsTxt(DEFAULT_SITE_URL);
 
   fs.writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf-8');
   fs.writeFileSync(path.join(PUBLIC_DIR, 'robots.txt'), robotsTxt, 'utf-8');
+  fs.writeFileSync(path.join(PUBLIC_DIR, 'llms.txt'), llmsTxt, 'utf-8');
 
   const urlCount = (sitemapXml.match(/<url>/g) || []).length;
   const imgCount = (sitemapXml.match(/<image:image>/g) || []).length;
-  console.log(`Generated public/sitemap.xml (${urlCount} URLs, ${imgCount} image entries) and public/robots.txt for ${DEFAULT_SITE_URL}`);
+  console.log(`Generated public/sitemap.xml (${urlCount} URLs, ${imgCount} image entries), public/robots.txt, and public/llms.txt for ${DEFAULT_SITE_URL}`);
 }

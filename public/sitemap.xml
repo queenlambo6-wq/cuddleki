@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -23,43 +23,49 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/adoption-process</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/health-guarantee</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/matchmaker</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/reviews</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/faq</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/contact</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://www.crushandcuddlescatsadoption.com/sitemap</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/ragdoll</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -80,7 +86,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/maine-coon</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -116,7 +122,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/bengali</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -137,7 +143,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/british-shorthair</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -163,7 +169,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/siberiano</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -184,7 +190,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/persa</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -205,7 +211,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/sphynx</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -261,7 +267,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/azul-ruso</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -282,7 +288,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/siames</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -303,7 +309,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/abyssinian</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -344,7 +350,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/devon-rex</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -390,7 +396,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/khao-manee</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -411,7 +417,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/savannah</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -452,7 +458,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/breeds/munchkin</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -483,7 +489,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/norman-cc-101</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -494,7 +500,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/bear-cc-102</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -505,7 +511,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/lion-cc-103</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -516,7 +522,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/teddy-cc-104</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -527,7 +533,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/jackie-cc-105</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -538,7 +544,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/tiago-cc-106</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -549,7 +555,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/oscar-cc-107</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -560,7 +566,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/grace-cc-108</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -571,7 +577,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/leo-cc-109</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -582,7 +588,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/aswad-cc-110</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -593,7 +599,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/benny-cc-111</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -604,7 +610,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/jarvis-cc-112</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -615,7 +621,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/freddie-cc-113</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -626,7 +632,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/gus-cc-114</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -637,7 +643,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/luna-cc-115</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -648,7 +654,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/bella-cc-116</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -659,7 +665,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/caro-cc-117</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -670,7 +676,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/yuki-cc-118</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -681,7 +687,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/molly-cc-119</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -692,7 +698,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/merlin-cc-120</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -703,7 +709,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/willow-cc-121</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -714,7 +720,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/alfie-cc-122</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -725,7 +731,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/zeke-cc-123</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -736,7 +742,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/stefi-cc-124</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -747,7 +753,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/pickle-cc-125</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -758,7 +764,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/snow-cc-126</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -769,7 +775,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/pierogi-cc-127</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -780,7 +786,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/michu-cc-128</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -791,7 +797,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/sterling-cc-129</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -802,7 +808,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/romeo-cc-130</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -813,7 +819,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/alicia-cc-131</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -824,7 +830,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/jorah-cc-132</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -835,7 +841,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/nikki-cc-133</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -846,7 +852,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/ostap-cc-134</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -857,7 +863,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/uber-cc-135</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -868,7 +874,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/xantos-cc-136</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -879,7 +885,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/xavier-cc-137</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -890,7 +896,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/gucci-cc-138</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -901,7 +907,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/hilary-cc-139</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -912,7 +918,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/huston-cc-140</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -923,7 +929,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/kaiser-cc-141</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -934,7 +940,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/kliopa-cc-142</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -945,7 +951,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/leo-cc-143</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -956,7 +962,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/undina-cc-144</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -967,7 +973,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/xilton-cc-145</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -978,7 +984,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/billy-cc-146</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -989,7 +995,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/blanshe-cc-147</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1000,7 +1006,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/demi-cc-148</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1011,7 +1017,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/inseliy-cc-149</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1022,7 +1028,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/ivash-cc-150</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1033,7 +1039,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/viki-cc-151</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1044,7 +1050,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/vitas-cc-152</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1055,7 +1061,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/zeus-cc-153</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1066,7 +1072,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/bob-cc-154</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1077,7 +1083,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/nancy-cc-155</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1088,7 +1094,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/rollo-cc-156</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1099,7 +1105,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/emma-cc-157</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1110,7 +1116,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/faith-cc-158</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1121,7 +1127,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/fineboy-cc-159</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1132,7 +1138,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/hope-cc-160</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1143,7 +1149,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/kim-cc-161</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1154,7 +1160,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/lyod-cc-162</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1165,7 +1171,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/savior-cc-163</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1176,7 +1182,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/doug-cc-164</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1187,7 +1193,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/griffin-cc-165</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1198,7 +1204,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/melba-cc-166</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1209,7 +1215,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/ollie-cc-167</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1220,7 +1226,7 @@
   </url>
   <url>
     <loc>https://www.crushandcuddlescatsadoption.com/kitten/roy-cc-168</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
     <image:image>
